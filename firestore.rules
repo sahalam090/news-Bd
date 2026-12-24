@@ -1,94 +1,390 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper functions
+
+    // ---- Global Helpers ----
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
-    
+
     function incoming() {
       return request.resource.data;
     }
-    
+
     function existing() {
       return resource.data;
     }
-    
+
     function isSignedIn() {
       return request.auth != null;
     }
-    
+
+    // Admin access requires either a verified owner email OR an explicit UID doc
+    // in /admins/{uid} managed directly in the Firebase Console.
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.email == "sahalamshikder677@gmail.com" ||
+        (request.auth.token.email == "sahalamshikder677@gmail.com"
+          && request.auth.token.email_verified == true) ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
-    // Default deny for unmapped paths
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isOptNum(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isOptStrList(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is list
+        && data[key].size() <= maxLen
+        && (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidAuthor(author) {
+      return author is map
+        && author.keys().hasOnly(['name', 'role', 'avatar', 'location'])
+        && isOptStr(author, 'name', 150)
+        && isOptStr(author, 'role', 150)
+        && isOptStr(author, 'avatar', 2000)
+        && isOptStr(author, 'location', 200);
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasOnly([
+          'id', 'title', 'slug', 'summary', 'content', 'category', 'subcategory',
+          'featuredImage', 'imageCaption', 'additionalImages', 'youtubeVideoId',
+          'author', 'publishedAt', 'updatedAt', 'status', 'views', 'tags',
+          'isBreaking', 'isFeatured', 'isTrending', 'isEditorChoice', 'isHero', 'union'
+        ])
+        && isOptStr(data, 'id', 128)
+        && isOptStr(data, 'title', 500)
+        && isOptStr(data, 'slug', 300)
+        && isOptStr(data, 'summary', 2000)
+        && isOptStr(data, 'content', 100000)
+        && isOptStr(data, 'category', 100)
+        && isOptStr(data, 'subcategory', 100)
+        && isOptStr(data, 'featuredImage', 600000)
+        && isOptStr(data, 'imageCaption', 500)
+        && isOptStrList(data, 'additionalImages', 10)
+        && isOptStr(data, 'youtubeVideoId', 100)
+        && (!('author' in data) || isValidAuthor(data.author))
+        && isOptStr(data, 'publishedAt', 60)
+        && isOptStr(data, 'updatedAt', 60)
+        && (!('status' in data) || data.status in ['published', 'draft', 'archived'])
+        && (!('views' in data) || (data.views is number && data.views >= 0))
+        && isOptStrList(data, 'tags', 20)
+        && isOptBool(data, 'isBreaking')
+        && isOptBool(data, 'isFeatured')
+        && isOptBool(data, 'isTrending')
+        && isOptBool(data, 'isEditorChoice')
+        && isOptBool(data, 'isHero')
+        && isOptStr(data, 'union', 100);
+    }
+
+    function isViewIncrementOnly() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['views'])
+        && incoming().views is number
+        && existing().views is number
+        && incoming().views == existing().views + 1;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasOnly([
+          'id', 'name', 'nameEn', 'slug', 'color', 'icon', 'order', 'subcategories'
+        ])
+        && isOptStr(data, 'id', 128)
+        && isOptStr(data, 'name', 100)
+        && isOptStr(data, 'nameEn', 100)
+        && isOptStr(data, 'slug', 100)
+        && isOptStr(data, 'color', 40)
+        && isOptStr(data, 'icon', 60)
+        && isOptNum(data, 'order')
+        && isOptStrList(data, 'subcategories', 20);
+    }
+
+    function isValidBreakingNews(data) {
+      return data.keys().hasOnly([
+          'id', 'title', 'linkUrl', 'articleId', 'createdAt', 'isActive', 'priority'
+        ])
+        && isOptStr(data, 'id', 128)
+        && isOptStr(data, 'title', 500)
+        && isOptStr(data, 'linkUrl', 1000)
+        && isOptStr(data, 'articleId', 128)
+        && isOptStr(data, 'createdAt', 60)
+        && isOptBool(data, 'isActive')
+        && isOptNum(data, 'priority');
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasOnly([
+          'id', 'articleId', 'userName', 'userEmail', 'commentText',
+          'createdAt', 'likes', 'status'
+        ])
+        && isOptStr(data, 'id', 128)
+        && data.articleId is string && isValidId(data.articleId)
+        && data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100
+        && isOptStr(data, 'userEmail', 150)
+        && data.commentText is string && data.commentText.size() > 0 && data.commentText.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 60
+        && data.likes is number && data.likes >= 0
+        && data.status in ['approved', 'pending', 'rejected'];
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasOnly([
+          'id', 'title', 'youtubeId', 'thumbnailUrl', 'duration',
+          'publishedAt', 'views', 'category'
+        ])
+        && isOptStr(data, 'id', 128)
+        && isOptStr(data, 'title', 500)
+        && isOptStr(data, 'youtubeId', 100)
+        && isOptStr(data, 'thumbnailUrl', 2000)
+        && isOptStr(data, 'duration', 30)
+        && isOptStr(data, 'publishedAt', 60)
+        && isOptNum(data, 'views')
+        && isOptStr(data, 'category', 100);
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasOnly([
+          'id', 'title', 'imageUrl', 'caption', 'photographer', 'publishedAt', 'location'
+        ])
+        && isOptStr(data, 'id', 128)
+        && isOptStr(data, 'title', 500)
+        && isOptStr(data, 'imageUrl', 600000)
+        && isOptStr(data, 'caption', 1000)
+        && isOptStr(data, 'photographer', 100)
+        && isOptStr(data, 'publishedAt', 60)
+        && isOptStr(data, 'location', 200);
+    }
+
+    function isValidPoll(data) {
+      return data.keys().hasOnly([
+          'id', 'question', 'options', 'totalVotes', 'createdAt', 'isActive'
+        ])
+        && isOptStr(data, 'id', 128)
+        && isOptStr(data, 'question', 500)
+        && (!('options' in data) || (
+          data.options is list
+          && data.options.size() <= 10
+          && (data.options.size() == 0 || data.options[0] is map)
+        ))
+        && (!('totalVotes' in data) || (data.totalVotes is number && data.totalVotes >= 0))
+        && isOptStr(data, 'createdAt', 60)
+        && isOptBool(data, 'isActive');
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasOnly([
+          'siteTitle', 'siteSubtitle', 'metaDescription', 'metaKeywords',
+          'editorName', 'publisherName', 'registrationNumber',
+          'contactAddress', 'contactPhone', 'contactEmail',
+          'facebookUrl', 'youtubeUrl', 'telegramUrl', 'instagramUrl',
+          'whatsappNumber', 'logoUrl', 'breakingNewsEnabled', 'weatherLocation'
+        ])
+        && isOptStr(data, 'siteTitle', 200)
+        && isOptStr(data, 'siteSubtitle', 300)
+        && isOptStr(data, 'metaDescription', 1000)
+        && isOptStr(data, 'metaKeywords', 1000)
+        && isOptStr(data, 'editorName', 150)
+        && isOptStr(data, 'publisherName', 150)
+        && isOptStr(data, 'registrationNumber', 150)
+        && isOptStr(data, 'contactAddress', 400)
+        && isOptStr(data, 'contactPhone', 150)
+        && isOptStr(data, 'contactEmail', 200)
+        && isOptStr(data, 'facebookUrl', 500)
+        && isOptStr(data, 'youtubeUrl', 500)
+        && isOptStr(data, 'telegramUrl', 500)
+        && isOptStr(data, 'instagramUrl', 500)
+        && isOptStr(data, 'whatsappNumber', 60)
+        && isOptStr(data, 'logoUrl', 500000)
+        && isOptBool(data, 'breakingNewsEnabled')
+        && isOptStr(data, 'weatherLocation', 150);
+    }
+
+    function isValidAdsterraConfig(data) {
+      return data.keys().hasOnly([
+          'popunderEnabled', 'popunderCode',
+          'socialBarEnabled', 'socialBarCode',
+          'nativeBannerEnabled', 'nativeBannerCode',
+          'banner728x90Enabled', 'banner728x90Code',
+          'banner468x60Enabled', 'banner468x60Code',
+          'banner300x250Enabled', 'banner300x250Code',
+          'banner320x50Enabled', 'banner320x50Code',
+          'banner160x600Enabled', 'banner160x600Code',
+          'directLinkEnabled', 'directLinkUrl', 'directLinkLabel'
+        ])
+        && isOptBool(data, 'popunderEnabled')
+        && isOptStr(data, 'popunderCode', 20000)
+        && isOptBool(data, 'socialBarEnabled')
+        && isOptStr(data, 'socialBarCode', 20000)
+        && isOptBool(data, 'nativeBannerEnabled')
+        && isOptStr(data, 'nativeBannerCode', 20000)
+        && isOptBool(data, 'banner728x90Enabled')
+        && isOptStr(data, 'banner728x90Code', 20000)
+        && isOptBool(data, 'banner468x60Enabled')
+        && isOptStr(data, 'banner468x60Code', 20000)
+        && isOptBool(data, 'banner300x250Enabled')
+        && isOptStr(data, 'banner300x250Code', 20000)
+        && isOptBool(data, 'banner320x50Enabled')
+        && isOptStr(data, 'banner320x50Code', 20000)
+        && isOptBool(data, 'banner160x600Enabled')
+        && isOptStr(data, 'banner160x600Code', 20000)
+        && isOptBool(data, 'directLinkEnabled')
+        && isOptStr(data, 'directLinkUrl', 1000)
+        && isOptStr(data, 'directLinkLabel', 120);
+    }
+
+    function isValidAdConfig(data) {
+      return data.keys().hasOnly([
+          'id', 'placement', 'title', 'type', 'imageUrl', 'targetUrl',
+          'customHtml', 'isActive', 'impressions', 'clicks'
+        ])
+        && isOptStr(data, 'id', 128)
+        && (!('placement' in data) || data.placement in [
+          'header_top', 'sidebar_square', 'in_article', 'footer_banner', 'popup_banner'
+        ])
+        && isOptStr(data, 'title', 200)
+        && (!('type' in data) || data.type in ['image_link', 'html_code', 'adsterra_banner'])
+        && isOptStr(data, 'imageUrl', 500000)
+        && isOptStr(data, 'targetUrl', 1000)
+        && isOptStr(data, 'customHtml', 20000)
+        && isOptBool(data, 'isActive')
+        && isOptNum(data, 'impressions')
+        && isOptNum(data, 'clicks');
+    }
+
+    // ---- Default Deny ----
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // News Articles - Publicly readable, admin editable, public view counter increment
+    // ---- Trusted Admin UID Registry (managed only in Firebase Console) ----
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- News Articles ----
     match /articles/{articleId} {
-      allow read: if true;
-      allow create, delete: if true;
-      allow update: if true;
+      allow get: if isValidId(articleId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().keys().hasAll(['title', 'slug', 'content', 'category', 'publishedAt', 'views', 'status']);
+      allow update: if isValidId(articleId)
+        && isValidArticle(incoming())
+        && (isAdmin() || isViewIncrementOnly());
+      allow delete: if isAdmin() && isValidId(articleId);
     }
 
-    // Categories
+    // ---- Categories ----
     match /categories/{categoryId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().keys().hasAll(['name', 'slug']);
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdmin() && isValidId(categoryId);
     }
 
-    // Breaking News
+    // ---- Breaking News ----
     match /breakingNews/{breakingId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(breakingId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(breakingId)
+        && isValidBreakingNews(incoming())
+        && incoming().keys().hasAll(['title', 'isActive']);
+      allow update: if isAdmin() && isValidId(breakingId) && isValidBreakingNews(incoming());
+      allow delete: if isAdmin() && isValidId(breakingId);
     }
 
-    // Comments - Readers can read and post comments, like comments
+    // ---- Reader Comments (emails restricted to admins) ----
     match /comments/{commentId} {
-      allow read: if true;
-      allow create: if incoming().userName is string 
-                    && incoming().commentText is string 
-                    && incoming().commentText.size() <= 3000;
-      allow update: if incoming().diff(existing()).affectedKeys().hasOnly(['likes'])
-                    || isSignedIn();
-      allow delete: if true;
+      allow get: if isAdmin() && isValidId(commentId);
+      allow list: if isAdmin();
+      allow create: if isValidId(commentId)
+        && isValidComment(incoming())
+        && incoming().keys().hasAll(['articleId', 'userName', 'commentText', 'createdAt', 'likes', 'status'])
+        && incoming().likes == 0
+        && (incoming().status == 'approved' || incoming().status == 'pending');
+      allow update: if isValidId(commentId)
+        && isValidComment(incoming())
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(commentId);
     }
 
-    // Videos
+    // ---- Videos ----
     match /videos/{videoId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(videoId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().keys().hasAll(['title', 'youtubeId']);
+      allow update: if isAdmin() && isValidId(videoId) && isValidVideo(incoming());
+      allow delete: if isAdmin() && isValidId(videoId);
     }
 
-    // Photos
+    // ---- Photos ----
     match /photos/{photoId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidPhoto(incoming())
+        && incoming().keys().hasAll(['title', 'imageUrl']);
+      allow update: if isAdmin() && isValidId(photoId) && isValidPhoto(incoming());
+      allow delete: if isAdmin() && isValidId(photoId);
     }
 
-    // Opinion Polls - Readers can vote and view results
+    // ---- Opinion Polls ----
     match /polls/{pollId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(pollId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(pollId)
+        && isValidPoll(incoming())
+        && incoming().keys().hasAll(['question', 'isActive', 'totalVotes']);
+      allow update: if isAdmin() && isValidId(pollId) && isValidPoll(incoming());
+      allow delete: if isAdmin() && isValidId(pollId);
     }
 
-    // Website Settings
+    // ---- Website Settings & Adsterra Configuration ----
     match /settings/{settingId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && isValidId(settingId)
+        && (
+          (settingId == 'site_config' && isValidSiteSettings(incoming())) ||
+          (settingId == 'adsterra_config' && isValidAdsterraConfig(incoming()))
+        );
+      allow delete: if isAdmin() && isValidId(settingId);
     }
 
-    // Ads Configuration
+    // ---- Ads Configuration ----
     match /ads/{adId} {
-      allow read: if true;
-      allow write: if true;
+      allow get: if isValidId(adId);
+      allow list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(adId)
+        && isValidAdConfig(incoming());
+      allow delete: if isAdmin() && isValidId(adId);
     }
   }
 }
