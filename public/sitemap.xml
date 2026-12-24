@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://sakhipurnews.com/</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://news-bd-five.vercel.app/</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>always</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://sakhipurnews.com/category/sakhipur</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://news-bd-five.vercel.app/category/sakhipur</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sakhipurnews.com/category/national</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://news-bd-five.vercel.app/category/national</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://sakhipurnews.com/category/politics</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://news-bd-five.vercel.app/category/politics</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://sakhipurnews.com/category/agriculture</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://news-bd-five.vercel.app/category/agriculture</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>

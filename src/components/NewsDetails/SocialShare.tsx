@@ -17,7 +17,7 @@ interface SocialShareProps {
 export const SocialShare: React.FC<SocialShareProps> = ({ article }) => {
   const [copied, setCopied] = useState(false);
 
-  const articleUrl = window.location.origin ? `${window.location.origin}/news/${article.slug}` : `https://sakhipurnews.com/news/${article.slug}`;
+  const articleUrl = window.location.origin ? `${window.location.origin}/news/${article.slug}` : `https://news-bd-five.vercel.app/news/${article.slug}`;
   const shareTitle = encodeURIComponent(`${article.title} - সখিপুর নিউজ`);
   const encodedUrl = encodeURIComponent(articleUrl);
 
