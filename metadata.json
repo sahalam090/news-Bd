@@ -1,0 +1,8 @@
+{
+  "name": "সখিপুর নিউজ (Sakhipur News)",
+  "description": "সখিপুর ও দেশ-বিদেশের সর্বশেষ তাজা খবর, রাজনীতি, খেলাধুলা, কৃষি ও সখিপুর উপজেলা সংবাদের প্রিমিয়াম অনলাইন পোর্টাল",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

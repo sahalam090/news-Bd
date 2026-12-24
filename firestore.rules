@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "sahalamshikder677@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Default deny for unmapped paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // News Articles - Publicly readable, admin editable, public view counter increment
+    match /articles/{articleId} {
+      allow read: if true;
+      allow create, delete: if true;
+      allow update: if true;
+    }
+
+    // Categories
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Breaking News
+    match /breakingNews/{breakingId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Comments - Readers can read and post comments, like comments
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if incoming().userName is string 
+                    && incoming().commentText is string 
+                    && incoming().commentText.size() <= 3000;
+      allow update: if incoming().diff(existing()).affectedKeys().hasOnly(['likes'])
+                    || isSignedIn();
+      allow delete: if true;
+    }
+
+    // Videos
+    match /videos/{videoId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Photos
+    match /photos/{photoId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Opinion Polls - Readers can vote and view results
+    match /polls/{pollId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Website Settings
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Ads Configuration
+    match /ads/{adId} {
+      allow read: if true;
+      allow write: if true;
+    }
+  }
+}

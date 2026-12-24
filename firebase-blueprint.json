@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "Bengali news article document",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 500, "description": "News article headline" },
+        "subtitle": { "type": "string", "maxLength": 500, "description": "Secondary headline" },
+        "slug": { "type": "string", "maxLength": 200, "description": "URL slug" },
+        "content": { "type": "string", "maxLength": 50000, "description": "Full article body" },
+        "excerpt": { "type": "string", "maxLength": 1000, "description": "Brief summary" },
+        "category": { "type": "string", "maxLength": 50, "description": "Category ID" },
+        "union": { "type": "string", "maxLength": 50, "description": "Union name if Sakhipur local" },
+        "imageUrl": { "type": "string", "maxLength": 2000, "description": "Cover photo URL" },
+        "caption": { "type": "string", "maxLength": 500, "description": "Cover photo caption" },
+        "photographer": { "type": "string", "maxLength": 100, "description": "Photographer name" },
+        "reporter": { "type": "string", "maxLength": 100, "description": "Reporter name" },
+        "reporterRole": { "type": "string", "maxLength": 100, "description": "Reporter role" },
+        "publishedAt": { "type": "string", "maxLength": 50, "description": "ISO timestamp" },
+        "views": { "type": "number", "description": "View counter" },
+        "isLead": { "type": "boolean", "description": "Is primary lead story" },
+        "isSubLead": { "type": "boolean", "description": "Is sub lead story" },
+        "isBreaking": { "type": "boolean", "description": "Is breaking story" },
+        "isTrending": { "type": "boolean", "description": "Is trending story" },
+        "isEditorChoice": { "type": "boolean", "description": "Is editor pick" }
+      },
+      "required": ["title", "slug", "content", "category", "publishedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "News category document",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100, "description": "Bengali category name" },
+        "slug": { "type": "string", "maxLength": 100, "description": "Category slug" },
+        "order": { "type": "number", "description": "Display order" }
+      },
+      "required": ["name", "slug"]
+    },
+    "BreakingNews": {
+      "title": "BreakingNews",
+      "description": "Breaking news marquee item",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 500, "description": "Breaking headline" },
+        "articleId": { "type": "string", "maxLength": 100, "description": "Linked article id" },
+        "isActive": { "type": "boolean", "description": "Display status" },
+        "createdAt": { "type": "string", "maxLength": 50, "description": "Creation timestamp" }
+      },
+      "required": ["title", "isActive"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Article reader comment",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string", "maxLength": 100, "description": "Target article ID" },
+        "userName": { "type": "string", "maxLength": 100, "description": "Reader name" },
+        "userEmail": { "type": "string", "maxLength": 150, "description": "Reader email" },
+        "commentText": { "type": "string", "maxLength": 2000, "description": "Comment text" },
+        "createdAt": { "type": "string", "maxLength": 50, "description": "ISO timestamp" },
+        "likes": { "type": "number", "description": "Like count" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "description": "Moderation status" }
+      },
+      "required": ["articleId", "userName", "commentText", "createdAt"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Video news item",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 500, "description": "Video title" },
+        "youtubeId": { "type": "string", "maxLength": 50, "description": "YouTube video ID" },
+        "publishedAt": { "type": "string", "maxLength": 50, "description": "ISO timestamp" }
+      },
+      "required": ["title", "youtubeId"]
+    },
+    "PhotoStory": {
+      "title": "PhotoStory",
+      "description": "Photo gallery item",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 500, "description": "Photo title" },
+        "imageUrl": { "type": "string", "maxLength": 2000, "description": "Image URL" },
+        "caption": { "type": "string", "maxLength": 1000, "description": "Photo caption" },
+        "photographer": { "type": "string", "maxLength": 100, "description": "Photographer name" },
+        "publishedAt": { "type": "string", "maxLength": 50, "description": "ISO timestamp" }
+      },
+      "required": ["title", "imageUrl"]
+    },
+    "Poll": {
+      "title": "Poll",
+      "description": "Reader opinion poll",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "maxLength": 500, "description": "Poll question" },
+        "options": { "type": "string", "description": "Poll options array" },
+        "totalVotes": { "type": "number", "description": "Total count of votes" },
+        "isActive": { "type": "boolean", "description": "Is poll active" }
+      },
+      "required": ["question", "isActive"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Site configurations and SEO settings",
+      "type": "object",
+      "properties": {
+        "siteTitle": { "type": "string", "maxLength": 200, "description": "Site name" },
+        "siteSubtitle": { "type": "string", "maxLength": 300, "description": "Tagline" },
+        "metaDescription": { "type": "string", "maxLength": 1000, "description": "Meta description" },
+        "editorName": { "type": "string", "maxLength": 100, "description": "Editor name" },
+        "contactAddress": { "type": "string", "maxLength": 300, "description": "Office and contact address" },
+        "contactPhone": { "type": "string", "maxLength": 100, "description": "Contact phone numbers" },
+        "contactEmail": { "type": "string", "maxLength": 200, "description": "Contact emails" },
+        "facebookUrl": { "type": "string", "maxLength": 500, "description": "Facebook link" },
+        "youtubeUrl": { "type": "string", "maxLength": 500, "description": "YouTube link" },
+        "logoUrl": { "type": "string", "maxLength": 1000, "description": "Portal logo image URL or path" }
+      },
+      "required": ["siteTitle"]
+    },
+    "AdsterraConfig": {
+      "title": "AdsterraConfig",
+      "description": "Adsterra scripts and banner ad unit codes",
+      "type": "object",
+      "properties": {
+        "popunderEnabled": { "type": "boolean" },
+        "popunderCode": { "type": "string", "maxLength": 10000 },
+        "socialBarEnabled": { "type": "boolean" },
+        "socialBarCode": { "type": "string", "maxLength": 10000 },
+        "nativeBannerEnabled": { "type": "boolean" },
+        "nativeBannerCode": { "type": "string", "maxLength": 10000 },
+        "banner728x90Enabled": { "type": "boolean" },
+        "banner728x90Code": { "type": "string", "maxLength": 10000 },
+        "banner468x60Enabled": { "type": "boolean" },
+        "banner468x60Code": { "type": "string", "maxLength": 10000 },
+        "banner300x250Enabled": { "type": "boolean" },
+        "banner300x250Code": { "type": "string", "maxLength": 10000 },
+        "banner320x50Enabled": { "type": "boolean" },
+        "banner320x50Code": { "type": "string", "maxLength": 10000 },
+        "banner160x600Enabled": { "type": "boolean" },
+        "banner160x600Code": { "type": "string", "maxLength": 10000 },
+        "directLinkEnabled": { "type": "boolean" },
+        "directLinkUrl": { "type": "string", "maxLength": 1000 },
+        "directLinkLabel": { "type": "string", "maxLength": 120 }
+      }
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Collection of published news articles"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Collection of news categories"
+    },
+    "/breakingNews/{breakingId}": {
+      "schema": { "$ref": "#/entities/BreakingNews" },
+      "description": "Collection of breaking news items"
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Reader comments on articles"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Multimedia video news"
+    },
+    "/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/PhotoStory" },
+      "description": "Multimedia photo stories"
+    },
+    "/polls/{pollId}": {
+      "schema": { "$ref": "#/entities/Poll" },
+      "description": "Reader opinion polls"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "Global website settings"
+    }
+  }
+}
