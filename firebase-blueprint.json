@@ -144,6 +144,7 @@
         "instagramUrl": { "type": "string", "maxLength": 500 },
         "whatsappNumber": { "type": "string", "maxLength": 60 },
         "logoUrl": { "type": "string", "maxLength": 500000 },
+        "themeId": { "type": "string", "enum": ["classic-red", "bangla-green", "royal-blue", "editorial-gold"] },
         "breakingNewsEnabled": { "type": "boolean" },
         "weatherLocation": { "type": "string", "maxLength": 150 }
       }

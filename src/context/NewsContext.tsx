@@ -22,7 +22,8 @@ import {
   INITIAL_ADSTERRA_SCRIPTS,
   INITIAL_SETTINGS,
   INITIAL_POLL,
-  DEFAULT_LOGO_URL
+  DEFAULT_LOGO_URL,
+  SITE_THEMES
 } from '../data/initialData';
 import { db, auth } from '../lib/firebase';
 import {
@@ -295,6 +296,17 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('sakhipur_news_theme', 'light');
     }
   }, [isDarkMode]);
+
+  // Synchronize selected site color theme to document root & mobile status bar
+  useEffect(() => {
+    const themeId = settings.themeId || 'classic-red';
+    document.documentElement.dataset.theme = themeId;
+    const themeMeta = SITE_THEMES.find((t) => t.id === themeId);
+    const metaTag = document.querySelector('meta[name="theme-color"]');
+    if (metaTag && themeMeta) {
+      metaTag.setAttribute('content', themeMeta.themeColor);
+    }
+  }, [settings.themeId]);
 
   // Persist bookmarks
   useEffect(() => {

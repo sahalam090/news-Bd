@@ -190,7 +190,7 @@ service cloud.firestore {
           'editorName', 'publisherName', 'registrationNumber',
           'contactAddress', 'contactPhone', 'contactEmail',
           'facebookUrl', 'youtubeUrl', 'telegramUrl', 'instagramUrl',
-          'whatsappNumber', 'logoUrl', 'breakingNewsEnabled', 'weatherLocation'
+          'whatsappNumber', 'logoUrl', 'themeId', 'breakingNewsEnabled', 'weatherLocation'
         ])
         && isOptStr(data, 'siteTitle', 200)
         && isOptStr(data, 'siteSubtitle', 300)
@@ -208,6 +208,7 @@ service cloud.firestore {
         && isOptStr(data, 'instagramUrl', 500)
         && isOptStr(data, 'whatsappNumber', 60)
         && isOptStr(data, 'logoUrl', 500000)
+        && (!('themeId' in data) || data.themeId in ['classic-red', 'bangla-green', 'royal-blue', 'editorial-gold'])
         && isOptBool(data, 'breakingNewsEnabled')
         && isOptStr(data, 'weatherLocation', 150);
     }

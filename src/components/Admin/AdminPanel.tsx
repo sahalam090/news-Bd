@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNews } from '../../context/NewsContext';
-import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
+import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS, SITE_THEMES } from '../../data/initialData';
 import { getFirebaseStorage } from '../../lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { NewsArticle, Category, AdConfiguration, AdsterraScripts } from '../../types';
@@ -23,7 +23,8 @@ import {
   Lock,
   Edit3, 
   Trash2, 
-  Check, 
+  Check,
+  Palette, 
   X, 
   Image as ImageIcon,
   Save,
@@ -1890,6 +1891,67 @@ export const AdminPanel: React.FC = () => {
                       placeholder={DEFAULT_LOGO_URL}
                       className="w-full px-3 py-2 text-xs font-mono rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"
                     />
+                  </div>
+                </div>
+
+                {/* Live Site Color Theme Selector */}
+                <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Palette className="w-4 h-4 text-red-600 shrink-0" />
+                    <div>
+                      <h3 className="text-xs font-bold">ওয়েবসাইটের রঙের থিম (Color Theme)</h3>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        যেকোনো থিমে ক্লিক করলে সাথে সাথে প্রিভিউ দেখাবে—স্থায়ী করতে নিচে সেভ করুন
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    {SITE_THEMES.map((theme) => {
+                      const active = (editSettings.themeId || 'classic-red') === theme.id;
+                      return (
+                        <button
+                          key={theme.id}
+                          type="button"
+                          onClick={() => {
+                            setEditSettings({ ...editSettings, themeId: theme.id });
+                            document.documentElement.dataset.theme = theme.id;
+                          }}
+                          className={`text-left p-3 rounded-xl border-2 transition-all ${
+                            active
+                              ? 'bg-white dark:bg-stone-900 shadow-sm'
+                              : 'bg-white/70 dark:bg-stone-900/50 border-stone-200 dark:border-stone-700 hover:border-stone-400'
+                          }`}
+                          style={active ? { borderColor: theme.primaryHex } : undefined}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-1">
+                              <span
+                                className="w-5 h-5 rounded-full shadow-xs border border-white/60"
+                                style={{ backgroundColor: theme.primaryHex }}
+                              />
+                              <span
+                                className="w-3.5 h-3.5 rounded-full shadow-xs border border-white/60 -ml-1.5"
+                                style={{ backgroundColor: theme.secondaryHex }}
+                              />
+                            </div>
+                            {active && (
+                              <span
+                                className="text-[10px] font-bold px-1.5 py-0.5 rounded text-white"
+                                style={{ backgroundColor: theme.primaryHex }}
+                              >
+                                সক্রিয়
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                            {theme.name}
+                          </div>
+                          <div className="text-[10px] text-stone-500 dark:text-stone-400 leading-tight mt-0.5">
+                            {theme.description}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

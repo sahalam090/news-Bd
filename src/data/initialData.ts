@@ -1,6 +1,48 @@
-import { NewsArticle, Category, BreakingNews, VideoNews, PhotoStory, AdConfiguration, AdsterraScripts, SiteSettings, OpinionPoll } from '../types';
+import { NewsArticle, Category, BreakingNews, VideoNews, PhotoStory, AdConfiguration, AdsterraScripts, SiteSettings, SiteThemeId, OpinionPoll } from '../types';
 
 export const DEFAULT_LOGO_URL = '/assets/aistudio/file_00000000e5d8920b8dc7920d0fe4ba7a_f4ce80f1.png';
+
+export const SITE_THEMES: Array<{
+  id: SiteThemeId;
+  name: string;
+  description: string;
+  primaryHex: string;
+  secondaryHex: string;
+  themeColor: string;
+}> = [
+  {
+    id: 'classic-red',
+    name: 'ক্লাসিক লাল',
+    description: 'ঐতিহ্যবাহী সংবাদপত্রের লাল থিম',
+    primaryHex: '#b91c1c',
+    secondaryHex: '#dc2626',
+    themeColor: '#b91c1c'
+  },
+  {
+    id: 'bangla-green',
+    name: 'সবুজ বাংলা',
+    description: 'সতেজ গাঢ় সবুজ ও সাদা পোর্টাল লুক',
+    primaryHex: '#047857',
+    secondaryHex: '#059669',
+    themeColor: '#047857'
+  },
+  {
+    id: 'royal-blue',
+    name: 'রয়্যাল ব্লু',
+    description: 'আধুনিক টিভি নিউজের নীল থিম',
+    primaryHex: '#1d4ed8',
+    secondaryHex: '#2563eb',
+    themeColor: '#1d4ed8'
+  },
+  {
+    id: 'editorial-gold',
+    name: 'এডিটোরিয়াল গোল্ড',
+    description: 'প্রিমিয়াম অ্যাম্বার ও সোনালি প্রেস লুক',
+    primaryHex: '#b45309',
+    secondaryHex: '#d97706',
+    themeColor: '#b45309'
+  }
+];
 
 export const SAKHIPUR_UNIONS = [
   'কাকড়াজান',
@@ -483,6 +525,7 @@ export const INITIAL_SETTINGS: SiteSettings = {
   instagramUrl: 'https://instagram.com/sakhipurnews',
   whatsappNumber: '+8801768661823',
   logoUrl: DEFAULT_LOGO_URL,
+  themeId: 'classic-red',
   breakingNewsEnabled: true,
   weatherLocation: 'সখিপুর, টাঙ্গাইল'
 };

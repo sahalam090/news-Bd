@@ -117,6 +117,8 @@ export interface AdsterraScripts {
   directLinkLabel: string;
 }
 
+export type SiteThemeId = 'classic-red' | 'bangla-green' | 'royal-blue' | 'editorial-gold';
+
 export interface SiteSettings {
   siteTitle: string;
   siteSubtitle: string;
@@ -134,6 +136,7 @@ export interface SiteSettings {
   instagramUrl: string;
   whatsappNumber: string;
   logoUrl?: string;
+  themeId?: SiteThemeId;
   breakingNewsEnabled: boolean;
   weatherLocation: string;
 }
