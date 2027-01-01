@@ -7,6 +7,8 @@
     <meta name="description" content="BD NEWS — বাংলাদেশ ও সখিপুরের সর্বশেষ তাজা খবর, রাজনীতি, খেলাধুলা, কৃষি ও আন্তর্জাতিক সংবাদের আধুনিক অনলাইন নিউজ পোর্টাল।" />
     <meta name="keywords" content="BD NEWS, বিডি নিউজ, সখিপুর নিউজ, Sakhipur News, Tangail News, টাঙ্গাইল সংবাদ, সখিপুর উপজেলা, কাকড়াজান, বহেড়াতৈল, গজারিয়া, যাদবপুর, হাতীবান্ধা, কালিয়া, দাড়িয়াপুর, বহুরিয়া, হতেয়া রাজাবাড়ী, বড়চওনা, বাংলাদেশ সংবাদ, বাংলা খবর" />
     <meta name="author" content="BD NEWS সম্পাদকীয় বিভাগ" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -39,25 +41,51 @@
     <meta name="theme-color" content="#b91c1c" />
     <link rel="manifest" href="/manifest.json" />
 
-    <!-- Schema.org JSON-LD for Google News & Publisher -->
+    <!-- Schema.org JSON-LD for Google News, Publisher & WebSite -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "NewsMediaOrganization",
-      "name": "BD NEWS",
-      "url": "https://news-bd-five.vercel.app",
-      "logo": "https://news-bd-five.vercel.app/assets/aistudio/file_00000000e5d8920b8dc7920d0fe4ba7a_f4ce80f1.png",
-      "sameAs": [
-        "https://facebook.com/sakhipurnews",
-        "https://youtube.com/@sakhipurnews",
-        "https://t.me/sakhipurnews"
-      ],
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "সখিপুর",
-        "addressRegion": "টাঙ্গাইল",
-        "addressCountry": "BD"
-      }
+      "@graph": [
+        {
+          "@type": "NewsMediaOrganization",
+          "name": "BD NEWS",
+          "alternateName": "বিডি নিউজ",
+          "url": "https://news-bd-five.vercel.app",
+          "description": "বাংলাদেশ ও সখিপুরের সর্বশেষ তাজা খবর, রাজনীতি, খেলাধুলা, কৃষি ও আন্তর্জাতিক সংবাদের আধুনিক অনলাইন নিউজ পোর্টাল।",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://news-bd-five.vercel.app/assets/aistudio/file_00000000e5d8920b8dc7920d0fe4ba7a_f4ce80f1.png"
+          },
+          "sameAs": [
+            "https://facebook.com/sakhipurnews",
+            "https://youtube.com/@sakhipurnews",
+            "https://t.me/sakhipurnews"
+          ],
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "সখিপুর, শালগ্রামপুর রোড",
+            "addressLocality": "সখিপুর",
+            "addressRegion": "টাঙ্গাইল",
+            "addressCountry": "BD"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "name": "BD NEWS",
+          "alternateName": "সখিপুর ও বাংলাদেশের সর্বশেষ সংবাদ",
+          "url": "https://news-bd-five.vercel.app/",
+          "inLanguage": "bn",
+          "publisher": {
+            "@type": "NewsMediaOrganization",
+            "name": "BD NEWS"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://news-bd-five.vercel.app/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
     }
     </script>
   </head>

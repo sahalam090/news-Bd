@@ -27,6 +27,14 @@ import {
   SITE_THEMES
 } from '../data/initialData';
 import { getInfoPageFromPathname, getInfoPages } from '../data/infoPagesData';
+import {
+  applyArticleSeo,
+  applyCategorySeo,
+  applyHomeSeo,
+  applyInfoPageSeo,
+  getArticlePath,
+  getRouteSlugFromPath
+} from '../utils/seoUtils';
 import { db, auth } from '../lib/firebase';
 import {
   onAuthStateChanged,
@@ -236,23 +244,46 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ];
   });
 
-  // UI state
-  const [activeCategory, setActiveCategoryState] = useState<string>('home');
-  const [activeArticle, setActiveArticleState] = useState<NewsArticle | null>(null);
+  // UI state (initialized from current URL path for shareable deep links & SEO)
+  const [activeCategory, setActiveCategoryState] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'home';
+    const route = getRouteSlugFromPath(window.location.pathname);
+    if (route?.type === 'category') return route.value;
+    return 'home';
+  });
+  const [activeArticle, setActiveArticleState] = useState<NewsArticle | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const route = getRouteSlugFromPath(window.location.pathname);
+    if (route?.type === 'article') {
+      return news.find((n) => n.slug === route.value || n.id === route.value) || null;
+    }
+    return null;
+  });
   const [activeInfoPage, setActiveInfoPageState] = useState<InfoPageId | null>(() => {
     if (typeof window === 'undefined') return null;
     return getInfoPageFromPathname(window.location.pathname);
   });
   const [selectedUnion, setSelectedUnion] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('q') || '';
+  });
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(new URLSearchParams(window.location.search).get('q'));
+  });
   const [showAdminPanel, setShowAdminPanel] = useState<boolean>(false);
 
   const setActiveCategory = (catId: string) => {
     setActiveCategoryState(catId);
     setActiveInfoPageState(null);
-    if (typeof window !== 'undefined' && getInfoPageFromPathname(window.location.pathname)) {
-      window.history.pushState({}, '', '/');
+    if (typeof window !== 'undefined') {
+      const targetPath = catId && catId !== 'home' && catId !== 'all'
+        ? `/category/${encodeURIComponent(catId)}`
+        : '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
     }
   };
 
@@ -260,9 +291,18 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveArticleState(article);
     if (article) {
       setActiveInfoPageState(null);
-      if (typeof window !== 'undefined' && getInfoPageFromPathname(window.location.pathname)) {
-        window.history.pushState({}, '', '/');
+      if (typeof window !== 'undefined') {
+        const targetPath = getArticlePath(article);
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({}, '', targetPath);
+        }
       }
+    } else if (typeof window !== 'undefined' && window.location.pathname.startsWith('/news/')) {
+      const fallbackPath =
+        activeCategory && activeCategory !== 'home' && activeCategory !== 'all'
+          ? `/category/${encodeURIComponent(activeCategory)}`
+          : '/';
+      window.history.pushState({}, '', fallbackPath);
     }
   };
 
@@ -282,21 +322,59 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handlePopState = () => {
-      setActiveInfoPageState(getInfoPageFromPathname(window.location.pathname));
+      const pathname = window.location.pathname;
+      const infoPage = getInfoPageFromPathname(pathname);
+      if (infoPage) {
+        setActiveInfoPageState(infoPage);
+        setActiveArticleState(null);
+        return;
+      }
+      setActiveInfoPageState(null);
+      const route = getRouteSlugFromPath(pathname);
+      if (route?.type === 'article') {
+        const match = news.find((n) => n.slug === route.value || n.id === route.value) || null;
+        setActiveArticleState(match);
+        return;
+      }
+      setActiveArticleState(null);
+      if (route?.type === 'category') {
+        setActiveCategoryState(route.value);
+      } else {
+        setActiveCategoryState('home');
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [news]);
 
+  // Resolve deep-linked /news/<slug> article once Firestore news finishes loading
+  useEffect(() => {
+    if (typeof window === 'undefined' || activeArticle) return;
+    const route = getRouteSlugFromPath(window.location.pathname);
+    if (route?.type === 'article') {
+      const match = news.find((n) => n.slug === route.value || n.id === route.value);
+      if (match) {
+        setActiveArticleState(match);
+      }
+    }
+  }, [news, activeArticle]);
+
+  // Centralized dynamic SEO meta tags, canonical URL & Schema.org JSON-LD
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (activeInfoPage) {
       const pages = getInfoPages(settings);
-      document.title = `${pages[activeInfoPage].shortLabel} | ${settings.siteTitle || 'BD NEWS'}`;
-    } else if (!activeArticle) {
-      document.title = `${settings.siteTitle || 'BD NEWS'} - ${settings.siteSubtitle || 'সঠিক খবর, সবার আগে'}`;
+      applyInfoPageSeo(pages[activeInfoPage], settings);
+    } else if (activeArticle) {
+      const cat = categories.find((c) => c.slug === activeArticle.category);
+      applyArticleSeo(activeArticle, cat?.name || activeArticle.category, settings);
+    } else if (activeCategory && activeCategory !== 'home' && activeCategory !== 'all') {
+      const cat = categories.find((c) => c.slug === activeCategory);
+      applyCategorySeo(cat, activeCategory, settings);
+    } else {
+      applyHomeSeo(settings);
     }
-  }, [activeInfoPage, activeArticle, settings]);
+  }, [activeInfoPage, activeArticle, activeCategory, categories, settings]);
 
   // Bookmarks
   const [bookmarks, setBookmarks] = useState<string[]>(() => {

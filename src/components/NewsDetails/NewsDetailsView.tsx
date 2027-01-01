@@ -36,22 +36,9 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({ article }) => 
   const [fontSizeLevel, setFontSizeLevel] = useState<number>(1); // 0 = small, 1 = normal, 2 = large, 3 = extra large
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Update dynamic document title & meta tags for SEO and Facebook share
+  // Cancel any active speech synthesis when switching or leaving an article
   useEffect(() => {
-    document.title = `${article.title} - BD NEWS`;
-    
-    // Update og:title, og:description, og:image
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', article.title);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', article.summary);
-
-    const ogImage = document.querySelector('meta[property="og:image"]');
-    if (ogImage) ogImage.setAttribute('content', article.featuredImage);
-
     return () => {
-      document.title = 'BD NEWS | সঠিক খবর, সবার আগে';
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }

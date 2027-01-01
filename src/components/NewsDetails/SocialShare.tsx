@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NewsArticle } from '../../types';
+import { getArticleShareUrl } from '../../utils/seoUtils';
 import { 
   Facebook, 
   Twitter, 
@@ -17,12 +18,14 @@ interface SocialShareProps {
 export const SocialShare: React.FC<SocialShareProps> = ({ article }) => {
   const [copied, setCopied] = useState(false);
 
-  const articleUrl = window.location.origin ? `${window.location.origin}/news/${article.slug}` : `https://news-bd-five.vercel.app/news/${article.slug}`;
+  const articleUrl = getArticleShareUrl(article);
   const shareTitle = encodeURIComponent(`${article.title} - BD NEWS`);
   const encodedUrl = encodeURIComponent(articleUrl);
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(articleUrl);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(articleUrl).catch(() => {});
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
