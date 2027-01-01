@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNews } from '../../context/NewsContext';
 import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
+import { PWAInstallButton } from '../PWA/PWAInstallButton';
 import { 
   Search, 
   Moon, 
@@ -106,8 +107,11 @@ export const MainHeader: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Tools: Search, Theme Toggle, Notification */}
-        <div className="flex items-center gap-2 md:gap-3">
+        {/* Right Tools: Install App, Search, Theme Toggle, Notification */}
+        <div className="flex items-center gap-1.5 md:gap-2.5">
+          {/* Browser App Install Button */}
+          <PWAInstallButton variant="header" />
+
           {/* Search Trigger Button */}
           <button
             id="global-search-trigger-btn"
@@ -291,6 +295,11 @@ export const MainHeader: React.FC = () => {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Mobile Drawer App Install CTA */}
+                <div className="mt-4 pt-4 border-t border-stone-200 dark:border-stone-800">
+                  <PWAInstallButton variant="menu" />
                 </div>
               </div>
             </div>

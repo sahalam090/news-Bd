@@ -20,6 +20,8 @@ import { AdsterraCodeSlot } from './components/Ads/AdsterraCodeSlot';
 import { SearchModal } from './components/Search/SearchModal';
 import { AdminPanel } from './components/Admin/AdminPanel';
 import { Footer } from './components/Footer/Footer';
+import { PWAInstallBanner } from './components/PWA/PWAInstallButton';
+import { OfflineIndicator } from './components/PWA/OfflineIndicator';
 import { Newspaper, ChevronRight, ExternalLink } from 'lucide-react';
 
 const isSafeHttpUrl = (url: string): boolean => {
@@ -189,6 +191,8 @@ const MainPortalContent: React.FC = () => {
       {/* Global Modals & Dialogs */}
       <SearchModal />
       {showAdminPanel && <AdminPanel />}
+      <PWAInstallBanner />
+      <OfflineIndicator />
 
       {/* Footer */}
       <Footer />

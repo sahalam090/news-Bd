@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNews } from '../../context/NewsContext';
 import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
+import { PWAInstallButton } from '../PWA/PWAInstallButton';
 import { 
   MapPin, 
   Phone, 
@@ -202,6 +203,10 @@ export const Footer: React.FC = () => {
               >
                 <Instagram className="w-4 h-4" />
               </a>
+            </div>
+
+            <div className="pt-2">
+              <PWAInstallButton variant="footer" />
             </div>
           </div>
         </div>
