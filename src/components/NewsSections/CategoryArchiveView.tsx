@@ -7,7 +7,7 @@ import { Clock, Eye, ChevronRight, Home, ArrowLeft } from 'lucide-react';
 export const CategoryArchiveView: React.FC = () => {
   const { activeCategory, categories, news, setActiveCategory, setActiveArticle, incrementArticleViews } = useNews();
 
-  if (!activeCategory || activeCategory === 'home') return null;
+  if (!activeCategory || activeCategory === 'home' || activeCategory === 'all') return null;
 
   const currentCat = categories.find(c => c.slug === activeCategory) || {
     id: activeCategory,

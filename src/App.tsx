@@ -50,7 +50,7 @@ const MainPortalContent: React.FC = () => {
       <main className="flex-1">
         {activeArticle ? (
           <NewsDetailsView article={activeArticle} />
-        ) : activeCategory && activeCategory !== 'home' ? (
+        ) : activeCategory && activeCategory !== 'home' && activeCategory !== 'all' ? (
           <CategoryArchiveView />
         ) : (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">

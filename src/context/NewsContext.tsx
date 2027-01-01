@@ -232,7 +232,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   // UI state
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [activeCategory, setActiveCategory] = useState<string>('home');
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const [selectedUnion, setSelectedUnion] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');

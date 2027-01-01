@@ -79,7 +79,7 @@ export const MainHeader: React.FC = () => {
 
         {/* Center/Left: Brand Logo */}
         <div 
-          onClick={() => { setActiveCategory('all'); setActiveArticle(null); setSelectedUnion(null); }}
+          onClick={() => { setActiveCategory('home'); setActiveArticle(null); setSelectedUnion(null); }}
           className="flex items-center gap-3 cursor-pointer group"
         >
           {/* Official Portal Logo */}
@@ -215,7 +215,7 @@ export const MainHeader: React.FC = () => {
           {/* Right Action: e-Paper */}
           <div className="flex items-center gap-2 pl-3">
             <button 
-              onClick={() => { setActiveCategory('all'); alert('BD NEWS ডিজিটাল ই-পেপার সংস্করণ শীঘ্রই উন্মুক্ত হচ্ছে!'); }}
+              onClick={() => { setActiveCategory('home'); alert('BD NEWS ডিজিটাল ই-পেপার সংস্করণ শীঘ্রই উন্মুক্ত হচ্ছে!'); }}
               className="flex items-center gap-1.5 bg-red-800/80 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-semibold tracking-wide transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5 text-amber-300" />
