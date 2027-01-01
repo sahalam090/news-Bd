@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNews } from '../../context/NewsContext';
-import { DEFAULT_LOGO_URL } from '../../data/initialData';
+import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
 import { 
   Search, 
   Moon, 
@@ -39,14 +39,7 @@ export const MainHeader: React.FC = () => {
 
   const sakhipurUnions = [
     'সকল ইউনিয়ন',
-    'সখিপুর পৌরসভা',
-    'বহেড়াতৈল ইউনিয়ন',
-    'কালিয়া ইউনিয়ন',
-    'গজারিয়া ইউনিয়ন',
-    'যাদবপুর ইউনিয়ন',
-    'হাতীবান্ধা ইউনিয়ন',
-    'কাকড়াজান ইউনিয়ন',
-    'বড়চওনা ইউনিয়ন'
+    ...SAKHIPUR_UNION_LABELS
   ];
 
   const handleCategorySelect = (slug: string) => {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNews } from '../../context/NewsContext';
-import { DEFAULT_LOGO_URL } from '../../data/initialData';
+import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
 import { 
   MapPin, 
   Phone, 
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { settings, categories, setActiveCategory, setActiveArticle, setShowAdminPanel, isAdminLoggedIn } = useNews();
+  const { settings, categories, setActiveCategory, setActiveArticle, setSelectedUnion, setShowAdminPanel, isAdminLoggedIn } = useNews();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -92,13 +92,22 @@ export const Footer: React.FC = () => {
             <h4 className="text-sm font-bold font-serif-bn text-white uppercase tracking-wider mb-4 pb-1 border-b border-red-700/60 inline-block">
               সখিপুর ইউনিয়ন
             </h4>
-            <ul className="space-y-1.5 text-xs text-stone-400">
-              <li className="hover:text-amber-400 cursor-pointer" onClick={() => { setActiveCategory('sakhipur'); scrollToTop(); }}>• সখিপুর পৌরসভা</li>
-              <li className="hover:text-amber-400 cursor-pointer" onClick={() => { setActiveCategory('sakhipur'); scrollToTop(); }}>• বহেড়াতৈল ইউনিয়ন</li>
-              <li className="hover:text-amber-400 cursor-pointer" onClick={() => { setActiveCategory('sakhipur'); scrollToTop(); }}>• কালিয়া ইউনিয়ন</li>
-              <li className="hover:text-amber-400 cursor-pointer" onClick={() => { setActiveCategory('sakhipur'); scrollToTop(); }}>• গজারিয়া ইউনিয়ন</li>
-              <li className="hover:text-amber-400 cursor-pointer" onClick={() => { setActiveCategory('sakhipur'); scrollToTop(); }}>• যাদবপুর ইউনিয়ন</li>
-              <li className="hover:text-amber-400 cursor-pointer" onClick={() => { setActiveCategory('sakhipur'); scrollToTop(); }}>• হাতীবান্ধা ইউনিয়ন</li>
+            <ul className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs text-stone-400">
+              {SAKHIPUR_UNION_LABELS.map((unionLabel) => (
+                <li
+                  key={unionLabel}
+                  className="hover:text-amber-400 cursor-pointer truncate"
+                  title={unionLabel}
+                  onClick={() => {
+                    setActiveCategory('sakhipur');
+                    setSelectedUnion(unionLabel);
+                    setActiveArticle(null);
+                    scrollToTop();
+                  }}
+                >
+                  • {unionLabel.replace(' ইউনিয়ন', '')}
+                </li>
+              ))}
             </ul>
           </div>
 

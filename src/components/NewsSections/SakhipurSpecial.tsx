@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNews } from '../../context/NewsContext';
+import { SAKHIPUR_UNIONS } from '../../data/initialData';
 import { NewsArticle } from '../../types';
 import { getRelativeBengaliTime, toBengaliNumber } from '../../utils/bengaliUtils';
 import { MapPin, Eye, Clock, ChevronRight, Bookmark } from 'lucide-react';
@@ -8,7 +9,7 @@ export const SakhipurSpecial: React.FC = () => {
   const { news, setActiveArticle, selectedUnion, setSelectedUnion, bookmarks, toggleBookmark, incrementArticleViews } = useNews();
   const [activeTabUnion, setActiveTabUnion] = useState<string>('সকল');
 
-  const unions = ['সকল', 'পৌরসভা', 'বহেড়াতৈল', 'কালিয়া', 'গজারিয়া', 'যাদবপুর', 'হাতীবান্ধা', 'কাকড়াজান'];
+  const unions = ['সকল', 'পৌরসভা', ...SAKHIPUR_UNIONS];
 
   // Filter Sakhipur news
   const sakhipurArticles = news.filter(n => {

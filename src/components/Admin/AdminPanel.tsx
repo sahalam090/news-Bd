@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNews } from '../../context/NewsContext';
-import { DEFAULT_LOGO_URL } from '../../data/initialData';
+import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
 import { getFirebaseStorage } from '../../lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { NewsArticle, Category, AdConfiguration, AdsterraScripts } from '../../types';
@@ -1014,14 +1014,9 @@ export const AdminPanel: React.FC = () => {
                       className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"
                     >
                       <option value="">নির্বাচন করুন...</option>
-                      <option value="সখিপুর পৌরসভা">সখিপুর পৌরসভা</option>
-                      <option value="বহেড়াতৈল ইউনিয়ন">বহেড়াতৈল ইউনিয়ন</option>
-                      <option value="কালিয়া ইউনিয়ন">কালিয়া ইউনিয়ন</option>
-                      <option value="গজারিয়া ইউনিয়ন">গজারিয়া ইউনিয়ন</option>
-                      <option value="যাদবপুর ইউনিয়ন">যাদবপুর ইউনিয়ন</option>
-                      <option value="হাতীবান্ধা ইউনিয়ন">হাতীবান্ধা ইউনিয়ন</option>
-                      <option value="কাকড়াজান ইউনিয়ন">কাকড়াজান ইউনিয়ন</option>
-                      <option value="বড়চওনা ইউনিয়ন">বড়চওনা ইউনিয়ন</option>
+                      {SAKHIPUR_UNION_LABELS.map((unionLabel) => (
+                        <option key={unionLabel} value={unionLabel}>{unionLabel}</option>
+                      ))}
                     </select>
                   </div>
 

@@ -2,9 +2,27 @@ import { NewsArticle, Category, BreakingNews, VideoNews, PhotoStory, AdConfigura
 
 export const DEFAULT_LOGO_URL = '/assets/aistudio/file_00000000a5b481f886cfd06af1d621da_5cc48492.png';
 
+export const SAKHIPUR_UNIONS = [
+  'কাকড়াজান',
+  'বহেড়াতৈল',
+  'গজারিয়া',
+  'যাদবপুর',
+  'হাতীবান্ধা',
+  'কালিয়া',
+  'দাড়িয়াপুর',
+  'বহুরিয়া',
+  'হতেয়া রাজাবাড়ী',
+  'বড়চওনা'
+];
+
+export const SAKHIPUR_UNION_LABELS = [
+  'সখিপুর পৌরসভা',
+  ...SAKHIPUR_UNIONS.map((name) => `${name} ইউনিয়ন`)
+];
+
 export const INITIAL_CATEGORIES: Category[] = [
   { id: 'all', name: 'হোম', nameEn: 'Home', slug: 'home', order: 1 },
-  { id: 'sakhipur', name: 'সখিপুর সংবাদ', nameEn: 'Sakhipur', slug: 'sakhipur', order: 2, subcategories: ['পৌরসভা', 'বহেড়াতৈল', 'কালিয়া', 'গজারিয়া', 'যাদবপুর', 'হাতীবান্ধা', 'কাকড়াজান', 'বড়চওনা'] },
+  { id: 'sakhipur', name: 'সখিপুর সংবাদ', nameEn: 'Sakhipur', slug: 'sakhipur', order: 2, subcategories: ['পৌরসভা', ...SAKHIPUR_UNIONS] },
   { id: 'national', name: 'জাতীয়', nameEn: 'National', slug: 'national', order: 3 },
   { id: 'politics', name: 'রাজনীতি', nameEn: 'Politics', slug: 'politics', order: 4 },
   { id: 'local', name: 'স্থানীয় সংবাদ', nameEn: 'Local', slug: 'local', order: 5 },
@@ -452,7 +470,7 @@ export const INITIAL_SETTINGS: SiteSettings = {
   siteTitle: 'সখিপুর নিউজ (Sakhipur News)',
   siteSubtitle: 'সত্য ও ন্যায়ের নির্ভীক কণ্ঠস্বর',
   metaDescription: 'সখিপুর ও দেশ-বিদেশের সর্বশেষ তাজা খবর, রাজনীতি, খেলাধুলা, কৃষি ও সখিপুর উপজেলা সংবাদের প্রিমিয়াম অনলাইন পোর্টাল।',
-  metaKeywords: 'সখিপুর নিউজ, Sakhipur News, Tangail News, টাঙ্গাইল সংবাদ, সখিপুর উপজেলা, বহেড়াতৈল, কালিয়া, গজারিয়া, বাংলাদেশ সংবাদ',
+  metaKeywords: 'সখিপুর নিউজ, Sakhipur News, Tangail News, টাঙ্গাইল সংবাদ, সখিপুর উপজেলা, কাকড়াজান, বহেড়াতৈল, গজারিয়া, যাদবপুর, হাতীবান্ধা, কালিয়া, দাড়িয়াপুর, বহুরিয়া, হতেয়া রাজাবাড়ী, বড়চওনা, বাংলাদেশ সংবাদ',
   editorName: 'শাহ আলম শিকদার',
   publisherName: 'সখিপুর মিডিয়া পাবলিকেশন্স লিমিটেড',
   registrationNumber: 'নিবন্ধন নং: SKP/TAN/২০২৬-৭৮৬',
