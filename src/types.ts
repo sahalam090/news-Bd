@@ -119,6 +119,12 @@ export interface AdsterraScripts {
 
 export type SiteThemeId = 'classic-red' | 'bangla-green' | 'royal-blue' | 'editorial-gold';
 
+export type InfoPageId =
+  | 'about-us'
+  | 'privacy-policy'
+  | 'confidentiality-policy'
+  | 'terms-and-conditions';
+
 export interface SiteSettings {
   siteTitle: string;
   siteSubtitle: string;

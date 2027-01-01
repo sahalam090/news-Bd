@@ -10,7 +10,8 @@ import {
   AdsterraScripts, 
   SiteSettings, 
   OpinionPoll,
-  AdminUser
+  AdminUser,
+  InfoPageId
 } from '../types';
 import {
   INITIAL_CATEGORIES,
@@ -25,6 +26,7 @@ import {
   DEFAULT_LOGO_URL,
   SITE_THEMES
 } from '../data/initialData';
+import { getInfoPageFromPathname, getInfoPages } from '../data/infoPagesData';
 import { db, auth } from '../lib/firebase';
 import {
   onAuthStateChanged,
@@ -59,6 +61,8 @@ interface NewsContextType {
   setActiveCategory: (catId: string) => void;
   activeArticle: NewsArticle | null;
   setActiveArticle: (article: NewsArticle | null) => void;
+  activeInfoPage: InfoPageId | null;
+  setActiveInfoPage: (page: InfoPageId | null) => void;
   selectedUnion: string | null;
   setSelectedUnion: (union: string | null) => void;
   
@@ -233,12 +237,66 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   // UI state
-  const [activeCategory, setActiveCategory] = useState<string>('home');
-  const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
+  const [activeCategory, setActiveCategoryState] = useState<string>('home');
+  const [activeArticle, setActiveArticleState] = useState<NewsArticle | null>(null);
+  const [activeInfoPage, setActiveInfoPageState] = useState<InfoPageId | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return getInfoPageFromPathname(window.location.pathname);
+  });
   const [selectedUnion, setSelectedUnion] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [showAdminPanel, setShowAdminPanel] = useState<boolean>(false);
+
+  const setActiveCategory = (catId: string) => {
+    setActiveCategoryState(catId);
+    setActiveInfoPageState(null);
+    if (typeof window !== 'undefined' && getInfoPageFromPathname(window.location.pathname)) {
+      window.history.pushState({}, '', '/');
+    }
+  };
+
+  const setActiveArticle = (article: NewsArticle | null) => {
+    setActiveArticleState(article);
+    if (article) {
+      setActiveInfoPageState(null);
+      if (typeof window !== 'undefined' && getInfoPageFromPathname(window.location.pathname)) {
+        window.history.pushState({}, '', '/');
+      }
+    }
+  };
+
+  const setActiveInfoPage = (page: InfoPageId | null) => {
+    setActiveInfoPageState(page);
+    if (page) {
+      setActiveArticleState(null);
+    }
+    if (typeof window !== 'undefined') {
+      const targetPath = page ? `/${page}` : '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      setActiveInfoPageState(getInfoPageFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (activeInfoPage) {
+      const pages = getInfoPages(settings);
+      document.title = `${pages[activeInfoPage].shortLabel} | ${settings.siteTitle || 'BD NEWS'}`;
+    } else if (!activeArticle) {
+      document.title = `${settings.siteTitle || 'BD NEWS'} - ${settings.siteSubtitle || 'সঠিক খবর, সবার আগে'}`;
+    }
+  }, [activeInfoPage, activeArticle, settings]);
 
   // Bookmarks
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
@@ -568,7 +626,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updatedAt = new Date().toISOString();
     setNews(prev => prev.map(item => item.id === id ? { ...item, ...updatedFields, updatedAt } : item));
     if (activeArticle && activeArticle.id === id) {
-      setActiveArticle(prev => prev ? { ...prev, ...updatedFields, updatedAt } : null);
+      setActiveArticleState(prev => prev ? { ...prev, ...updatedFields, updatedAt } : null);
     }
 
     try {
@@ -601,7 +659,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const incrementArticleViews = (id: string) => {
     setNews(prev => prev.map(item => item.id === id ? { ...item, views: item.views + 1 } : item));
     if (activeArticle && activeArticle.id === id) {
-      setActiveArticle(prev => prev ? { ...prev, views: prev.views + 1 } : null);
+      setActiveArticleState(prev => prev ? { ...prev, views: prev.views + 1 } : null);
     }
 
     updateDoc(doc(db, 'articles', id), {
@@ -827,6 +885,8 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveCategory,
         activeArticle,
         setActiveArticle,
+        activeInfoPage,
+        setActiveInfoPage,
         selectedUnion,
         setSelectedUnion,
         

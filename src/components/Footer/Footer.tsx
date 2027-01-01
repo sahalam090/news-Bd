@@ -2,6 +2,7 @@ import React from 'react';
 import { useNews } from '../../context/NewsContext';
 import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
 import { PWAInstallButton } from '../PWA/PWAInstallButton';
+import { InfoPageId } from '../../types';
 import { 
   MapPin, 
   Phone, 
@@ -12,13 +13,26 @@ import {
   Instagram, 
   ShieldCheck, 
   ArrowUp,
-  Download,
-  Award,
-  Globe
+  Info,
+  Shield,
+  Lock,
+  ScrollText
 } from 'lucide-react';
 
+const FOOTER_INFO_LINKS: Array<{
+  id: InfoPageId;
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'about-us', label: 'আমাদের সম্পর্কে', href: '/about-us', icon: Info },
+  { id: 'privacy-policy', label: 'প্রাইভেসি পলিসি', href: '/privacy-policy', icon: Shield },
+  { id: 'confidentiality-policy', label: 'গোপনীয় নীতি', href: '/confidentiality-policy', icon: Lock },
+  { id: 'terms-and-conditions', label: 'টার্মস & কন্ডিশনস', href: '/terms-and-conditions', icon: ScrollText }
+];
+
 export const Footer: React.FC = () => {
-  const { settings, categories, setActiveCategory, setActiveArticle, setSelectedUnion, setShowAdminPanel, isAdminLoggedIn } = useNews();
+  const { settings, categories, setActiveCategory, setActiveArticle, setActiveInfoPage, setSelectedUnion, setShowAdminPanel, isAdminLoggedIn } = useNews();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -209,6 +223,33 @@ export const Footer: React.FC = () => {
               <PWAInstallButton variant="footer" />
             </div>
           </div>
+        </div>
+
+        {/* Policy & About Links Bar */}
+        <div className="py-5 border-b border-stone-800 flex flex-wrap items-center justify-center sm:justify-between gap-4">
+          <div className="text-xs font-semibold text-stone-400">
+            প্রতিষ্ঠান ও নীতিমালা:
+          </div>
+          <nav aria-label="নীতিমালা ও তথ্য" className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            {FOOTER_INFO_LINKS.map((link) => {
+              const Icon = link.icon;
+              return (
+                <a
+                  key={link.id}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveInfoPage(link.id);
+                    scrollToTop();
+                  }}
+                  className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800/80 hover:bg-red-700 text-stone-200 hover:text-white border border-stone-700/70 hover:border-red-600 text-xs font-medium transition-colors"
+                >
+                  <Icon className="w-3.5 h-3.5 text-red-400 group-hover:text-white transition-colors" />
+                  <span>{link.label}</span>
+                </a>
+              );
+            })}
+          </nav>
         </div>
 
         {/* Bottom Bar */}

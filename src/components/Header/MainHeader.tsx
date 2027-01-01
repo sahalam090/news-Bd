@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNews } from '../../context/NewsContext';
 import { DEFAULT_LOGO_URL, SAKHIPUR_UNION_LABELS } from '../../data/initialData';
 import { PWAInstallButton } from '../PWA/PWAInstallButton';
+import { InfoPageId } from '../../types';
 import { 
   Search, 
   Moon, 
@@ -13,9 +14,24 @@ import {
   Bell, 
   BellRing,
   Sparkles,
-  Newspaper,
-  BookOpen
+  BookOpen,
+  Info,
+  Shield,
+  Lock,
+  ScrollText
 } from 'lucide-react';
+
+const DRAWER_INFO_LINKS: Array<{
+  id: InfoPageId;
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'about-us', label: 'আমাদের সম্পর্কে', href: '/about-us', icon: Info },
+  { id: 'privacy-policy', label: 'প্রাইভেসি পলিসি', href: '/privacy-policy', icon: Shield },
+  { id: 'confidentiality-policy', label: 'গোপনীয় নীতি', href: '/confidentiality-policy', icon: Lock },
+  { id: 'terms-and-conditions', label: 'টার্মস & কন্ডিশনস', href: '/terms-and-conditions', icon: ScrollText }
+];
 
 export const MainHeader: React.FC = () => {
   const { 
@@ -28,6 +44,7 @@ export const MainHeader: React.FC = () => {
     toggleDarkMode, 
     setIsSearchOpen,
     setActiveArticle,
+    setActiveInfoPage,
     notificationsEnabled,
     enableNotifications,
     settings
@@ -80,7 +97,7 @@ export const MainHeader: React.FC = () => {
 
         {/* Center/Left: Brand Logo */}
         <div 
-          onClick={() => { setActiveCategory('home'); setActiveArticle(null); setSelectedUnion(null); }}
+          onClick={() => { setActiveInfoPage(null); setActiveCategory('home'); setActiveArticle(null); setSelectedUnion(null); }}
           className="flex items-center gap-3 cursor-pointer group"
         >
           {/* Official Portal Logo */}
@@ -294,6 +311,34 @@ export const MainHeader: React.FC = () => {
                         {union}
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                {/* Legal & About Links */}
+                <div className="mt-4 pt-4 border-t border-stone-200 dark:border-stone-800">
+                  <p className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2">
+                    প্রতিষ্ঠান ও নীতিমালা
+                  </p>
+                  <div className="grid grid-cols-1 gap-1">
+                    {DRAWER_INFO_LINKS.map((link) => {
+                      const Icon = link.icon;
+                      return (
+                        <a
+                          key={link.id}
+                          href={link.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setActiveInfoPage(link.id);
+                            setMobileMenuOpen(false);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                        >
+                          <Icon className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
+                          <span>{link.label}</span>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
 

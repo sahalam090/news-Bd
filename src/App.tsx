@@ -9,6 +9,7 @@ import { LatestAndPopular } from './components/NewsSections/LatestAndPopular';
 import { CategoryBlock } from './components/NewsSections/CategoryBlocks';
 import { CategoryArchiveView } from './components/NewsSections/CategoryArchiveView';
 import { NewsDetailsView } from './components/NewsDetails/NewsDetailsView';
+import { InfoPageView } from './components/InfoPages/InfoPageView';
 import { VideoNewsSection } from './components/Media/VideoNewsSection';
 import { PhotoGallerySection } from './components/Media/PhotoGallerySection';
 import { PrayerTimeWidget } from './components/Widgets/PrayerTimeWidget';
@@ -34,7 +35,7 @@ const isSafeHttpUrl = (url: string): boolean => {
 };
 
 const MainPortalContent: React.FC = () => {
-  const { activeArticle, activeCategory, showAdminPanel, adsterraScripts } = useNews();
+  const { activeArticle, activeCategory, activeInfoPage, showAdminPanel, adsterraScripts } = useNews();
   const hasValidDirectLink =
     !showAdminPanel && adsterraScripts.directLinkEnabled && isSafeHttpUrl(adsterraScripts.directLinkUrl);
 
@@ -50,7 +51,9 @@ const MainPortalContent: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1">
-        {activeArticle ? (
+        {activeInfoPage ? (
+          <InfoPageView pageId={activeInfoPage} />
+        ) : activeArticle ? (
           <NewsDetailsView article={activeArticle} />
         ) : activeCategory && activeCategory !== 'home' && activeCategory !== 'all' ? (
           <CategoryArchiveView />
