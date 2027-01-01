@@ -1,6 +1,6 @@
 import { NewsArticle, Category, BreakingNews, VideoNews, PhotoStory, AdConfiguration, AdsterraScripts, SiteSettings, OpinionPoll } from '../types';
 
-export const DEFAULT_LOGO_URL = '/assets/aistudio/file_00000000a5b481f886cfd06af1d621da_5cc48492.png';
+export const DEFAULT_LOGO_URL = '/assets/aistudio/file_00000000e5d8920b8dc7920d0fe4ba7a_f4ce80f1.png';
 
 export const SAKHIPUR_UNIONS = [
   'কাকড়াজান',
@@ -467,10 +467,10 @@ export const INITIAL_ADSTERRA_SCRIPTS: AdsterraScripts = {
 };
 
 export const INITIAL_SETTINGS: SiteSettings = {
-  siteTitle: 'সখিপুর নিউজ (Sakhipur News)',
-  siteSubtitle: 'সত্য ও ন্যায়ের নির্ভীক কণ্ঠস্বর',
+  siteTitle: 'BD NEWS',
+  siteSubtitle: 'সঠিক খবর, সবার আগে',
   metaDescription: 'সখিপুর ও দেশ-বিদেশের সর্বশেষ তাজা খবর, রাজনীতি, খেলাধুলা, কৃষি ও সখিপুর উপজেলা সংবাদের প্রিমিয়াম অনলাইন পোর্টাল।',
-  metaKeywords: 'সখিপুর নিউজ, Sakhipur News, Tangail News, টাঙ্গাইল সংবাদ, সখিপুর উপজেলা, কাকড়াজান, বহেড়াতৈল, গজারিয়া, যাদবপুর, হাতীবান্ধা, কালিয়া, দাড়িয়াপুর, বহুরিয়া, হতেয়া রাজাবাড়ী, বড়চওনা, বাংলাদেশ সংবাদ',
+  metaKeywords: 'BD NEWS, বিডি নিউজ, সখিপুর নিউজ, Sakhipur News, Tangail News, টাঙ্গাইল সংবাদ, সখিপুর উপজেলা, কাকড়াজান, বহেড়াতৈল, গজারিয়া, যাদবপুর, হাতীবান্ধা, কালিয়া, দাড়িয়াপুর, বহুরিয়া, হতেয়া রাজাবাড়ী, বড়চওনা, বাংলাদেশ সংবাদ',
   editorName: 'শাহ আলম শিকদার',
   publisherName: 'সখিপুর মিডিয়া পাবলিকেশন্স লিমিটেড',
   registrationNumber: 'নিবন্ধন নং: SKP/TAN/২০২৬-৭৮৬',

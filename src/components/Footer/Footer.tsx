@@ -34,16 +34,16 @@ export const Footer: React.FC = () => {
               <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-md ring-2 ring-stone-700 shrink-0">
                 <img
                   src={settings.logoUrl || DEFAULT_LOGO_URL}
-                  alt="সখিপুর নিউজ লোগো"
-                  className="w-full h-full object-contain p-0.5"
+                  alt="BD NEWS লোগো"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <div>
                 <h3 className="text-xl font-bold font-serif-bn text-white">
-                  সখিপুর নিউজ
+                  {settings.siteTitle || 'BD NEWS'}
                 </h3>
                 <p className="text-[11px] text-stone-400">
-                  সত্য ও ন্যায়ের নির্ভীক কণ্ঠস্বর
+                  {settings.siteSubtitle || 'সঠিক খবর, সবার আগে'}
                 </p>
               </div>
             </div>
@@ -209,7 +209,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
           <div className="flex items-center flex-wrap gap-3 text-center sm:text-left">
-            <span>© ২০২৬ সখিপুর নিউজ | সর্বস্বত্ব সংরক্ষিত</span>
+            <span>© ২০২৬ {settings.siteTitle || 'BD NEWS'} | সর্বস্বত্ব সংরক্ষিত</span>
             <span>•</span>
             <button
               onClick={() => setShowAdminPanel(true)}

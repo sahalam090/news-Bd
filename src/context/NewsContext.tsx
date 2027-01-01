@@ -179,8 +179,14 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
           parsed.contactEmail = INITIAL_SETTINGS.contactEmail;
           changed = true;
         }
-        if (!parsed.logoUrl) {
+        const legacyLogo = '/assets/aistudio/file_00000000a5b481f886cfd06af1d621da_5cc48492.png';
+        if (!parsed.logoUrl || parsed.logoUrl === legacyLogo) {
           parsed.logoUrl = DEFAULT_LOGO_URL;
+          changed = true;
+        }
+        if (!parsed.siteTitle || parsed.siteTitle.includes('সখিপুর নিউজ')) {
+          parsed.siteTitle = INITIAL_SETTINGS.siteTitle;
+          parsed.siteSubtitle = INITIAL_SETTINGS.siteSubtitle;
           changed = true;
         }
         if (changed) {
@@ -330,10 +336,25 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const settingsSnap = await getDoc(doc(db, 'settings', 'site_config'));
           if (settingsSnap.exists()) {
             const remoteSettings = settingsSnap.data() as SiteSettings;
+            const legacyLogo = '/assets/aistudio/file_00000000a5b481f886cfd06af1d621da_5cc48492.png';
+            const nextLogo =
+              !remoteSettings.logoUrl || remoteSettings.logoUrl === legacyLogo
+                ? DEFAULT_LOGO_URL
+                : remoteSettings.logoUrl;
+            const nextTitle =
+              !remoteSettings.siteTitle || remoteSettings.siteTitle.includes('সখিপুর নিউজ')
+                ? INITIAL_SETTINGS.siteTitle
+                : remoteSettings.siteTitle;
+            const nextSubtitle =
+              !remoteSettings.siteTitle || remoteSettings.siteTitle.includes('সখিপুর নিউজ')
+                ? INITIAL_SETTINGS.siteSubtitle
+                : remoteSettings.siteSubtitle;
             setSettings(prev => ({
               ...prev,
               ...remoteSettings,
-              logoUrl: remoteSettings.logoUrl || prev.logoUrl || DEFAULT_LOGO_URL
+              siteTitle: nextTitle,
+              siteSubtitle: nextSubtitle,
+              logoUrl: nextLogo
             }));
           }
         } catch {
@@ -427,7 +448,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (permission === 'granted') {
           setNotificationsEnabled(true);
           localStorage.setItem('sakhipur_news_push_enabled', 'true');
-          new Notification('সখিপুর নিউজ (Sakhipur News)', {
+          new Notification('BD NEWS', {
             body: 'পুশ নোটিফিকেশন সফলভাবে চালু হয়েছে! গুরুত্বপূর্ণ তাজা খবর আপনি সবার আগে পাবেন।',
             icon: settings.logoUrl || DEFAULT_LOGO_URL
           });

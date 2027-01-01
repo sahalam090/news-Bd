@@ -86,22 +86,22 @@ export const MainHeader: React.FC = () => {
           <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-md ring-1 ring-stone-200 dark:ring-stone-700 shrink-0 group-hover:scale-105 transition-transform">
             <img
               src={logoSrc}
-              alt="সখিপুর নিউজ লোগো"
-              className="w-full h-full object-contain p-0.5"
+              alt="BD NEWS লোগো"
+              className="w-full h-full object-cover"
             />
           </div>
 
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold font-serif-bn tracking-tight text-red-700 dark:text-red-500 group-hover:text-red-800 transition-colors">
-                সখিপুর নিউজ
+                {settings.siteTitle || 'BD NEWS'}
               </h1>
               <span className="hidden sm:inline-block bg-red-100 dark:bg-red-950/80 text-red-700 dark:text-red-400 text-[11px] font-bold px-2 py-0.5 rounded border border-red-200 dark:border-red-900">
                 ২৪/৭ লাইভ
               </span>
             </div>
             <p className="text-[11px] md:text-xs text-stone-500 dark:text-stone-400 font-medium tracking-wide">
-              SAKHIPUR NEWS • সত্য ও ন্যায়ের নির্ভীক কণ্ঠস্বর
+              {settings.siteSubtitle || 'সঠিক খবর, সবার আগে'}
             </p>
           </div>
         </div>
@@ -215,7 +215,7 @@ export const MainHeader: React.FC = () => {
           {/* Right Action: e-Paper */}
           <div className="flex items-center gap-2 pl-3">
             <button 
-              onClick={() => { setActiveCategory('all'); alert('সখিপুর নিউজ ডিজিটাল ই-পেপার সংস্করণ শীঘ্রই উন্মুক্ত হচ্ছে!'); }}
+              onClick={() => { setActiveCategory('all'); alert('BD NEWS ডিজিটাল ই-পেপার সংস্করণ শীঘ্রই উন্মুক্ত হচ্ছে!'); }}
               className="flex items-center gap-1.5 bg-red-800/80 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-semibold tracking-wide transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5 text-amber-300" />
@@ -236,12 +236,12 @@ export const MainHeader: React.FC = () => {
                   <div className="w-10 h-10 rounded-full bg-white overflow-hidden shadow-sm ring-1 ring-stone-200 dark:ring-stone-700 shrink-0">
                     <img
                       src={logoSrc}
-                      alt="সখিপুর নিউজ লোগো"
-                      className="w-full h-full object-contain p-0.5"
+                      alt="BD NEWS লোগো"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                   <span className="font-bold text-lg text-red-700 dark:text-red-500 font-serif-bn">
-                    সখিপুর নিউজ
+                    {settings.siteTitle || 'BD NEWS'}
                   </span>
                 </div>
                 <button
@@ -297,7 +297,7 @@ export const MainHeader: React.FC = () => {
 
             {/* Drawer Footer */}
             <div className="pt-4 border-t border-stone-200 dark:border-stone-800 text-xs text-stone-500">
-              <p>© ২০২৬ সখিপুর নিউজ | সর্বস্বত্ব সংরক্ষিত</p>
+              <p>© ২০২৬ {settings.siteTitle || 'BD NEWS'} | সর্বস্বত্ব সংরক্ষিত</p>
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 {
-  "name": "সখিপুর নিউজ (Sakhipur News)",
-  "short_name": "সখিপুর নিউজ",
-  "description": "সখিপুরের সত্য ও ন্যায়ের নির্ভীক কণ্ঠস্বর - অনলাইন বাংলা সংবাদ পোর্টাল",
+  "name": "BD NEWS",
+  "short_name": "BD NEWS",
+  "description": "সঠিক খবর, সবার আগে - অনলাইন বাংলা সংবাদ পোর্টাল",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/assets/aistudio/file_00000000a5b481f886cfd06af1d621da_5cc48492.png",
+      "src": "/assets/aistudio/file_00000000e5d8920b8dc7920d0fe4ba7a_f4ce80f1.png",
       "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any maskable"

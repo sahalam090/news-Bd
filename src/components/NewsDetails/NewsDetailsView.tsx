@@ -38,7 +38,7 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({ article }) => 
 
   // Update dynamic document title & meta tags for SEO and Facebook share
   useEffect(() => {
-    document.title = `${article.title} - সখিপুর নিউজ`;
+    document.title = `${article.title} - BD NEWS`;
     
     // Update og:title, og:description, og:image
     const ogTitle = document.querySelector('meta[property="og:title"]');
@@ -51,7 +51,7 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({ article }) => 
     if (ogImage) ogImage.setAttribute('content', article.featuredImage);
 
     return () => {
-      document.title = 'সখিপুর নিউজ (Sakhipur News) | সত্য ও ন্যায়ের নির্ভীক কণ্ঠস্বর';
+      document.title = 'BD NEWS | সঠিক খবর, সবার আগে';
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }

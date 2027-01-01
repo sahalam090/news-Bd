@@ -18,7 +18,7 @@ export const SocialShare: React.FC<SocialShareProps> = ({ article }) => {
   const [copied, setCopied] = useState(false);
 
   const articleUrl = window.location.origin ? `${window.location.origin}/news/${article.slug}` : `https://news-bd-five.vercel.app/news/${article.slug}`;
-  const shareTitle = encodeURIComponent(`${article.title} - সখিপুর নিউজ`);
+  const shareTitle = encodeURIComponent(`${article.title} - BD NEWS`);
   const encodedUrl = encodeURIComponent(articleUrl);
 
   const handleCopyLink = () => {
@@ -39,7 +39,7 @@ export const SocialShare: React.FC<SocialShareProps> = ({ article }) => {
   };
 
   const handleTwitterShare = () => {
-    const twUrl = `https://twitter.com/intent/tweet?text=${shareTitle}&url=${encodedUrl}&hashtags=SakhipurNews,সখিপুর`;
+    const twUrl = `https://twitter.com/intent/tweet?text=${shareTitle}&url=${encodedUrl}&hashtags=BDNEWS,Bangladesh`;
     window.open(twUrl, '_blank', 'width=600,height=400');
   };
 

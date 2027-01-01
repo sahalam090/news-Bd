@@ -120,7 +120,7 @@ export const AdminPanel: React.FC = () => {
   const [newPhotoTitle, setNewPhotoTitle] = useState('');
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const [newPhotoCaption, setNewPhotoCaption] = useState('');
-  const [newPhotographer, setNewPhotographer] = useState('সখিপুর নিউজ');
+  const [newPhotographer, setNewPhotographer] = useState('BD NEWS');
   const [newPhotoLocation, setNewPhotoLocation] = useState('সখিপুর');
 
   // Image upload & preview states
@@ -472,12 +472,12 @@ export const AdminPanel: React.FC = () => {
             <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-3 shadow-md ring-2 ring-red-100 dark:ring-stone-700 overflow-hidden">
               <img
                 src={settings.logoUrl || DEFAULT_LOGO_URL}
-                alt="সখিপুর নিউজ লোগো"
-                className="w-full h-full object-contain p-1"
+                alt="BD NEWS লোগো"
+                className="w-full h-full object-cover"
               />
             </div>
             <h2 className="text-xl sm:text-2xl font-bold font-serif-bn text-stone-900 dark:text-stone-100">
-              সখিপুর নিউজ এডমিন প্যানেল
+              BD NEWS এডমিন প্যানেল
             </h2>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
               নিরাপদ লগইন ও কন্টেন্ট ম্যানেজমেন্ট সিস্টেম
@@ -560,13 +560,13 @@ export const AdminPanel: React.FC = () => {
           <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm shrink-0">
             <img
               src={settings.logoUrl || DEFAULT_LOGO_URL}
-              alt="সখিপুর নিউজ লোগো"
-              className="w-full h-full object-contain p-0.5"
+              alt="BD NEWS লোগো"
+              className="w-full h-full object-cover"
             />
           </div>
           <div>
             <h1 className="text-base font-bold font-serif-bn text-white flex items-center gap-2">
-              <span>সখিপুর নিউজ কন্ট্রোল প্যানেল</span>
+              <span>BD NEWS কন্ট্রোল প্যানেল</span>
               <span className="bg-red-800/80 text-red-200 text-[10px] px-2 py-0.5 rounded font-mono">
                 ADMIN v3.0
               </span>
@@ -696,7 +696,7 @@ export const AdminPanel: React.FC = () => {
           <div className="p-3 bg-stone-800/80 rounded-xl text-[11px] text-stone-400 space-y-1">
             <div className="text-white font-semibold flex items-center gap-1">
               <Globe className="w-3.5 h-3.5 text-red-500" />
-              <span>সখিপুর নিউজ সার্ভার</span>
+              <span>BD NEWS সার্ভার</span>
             </div>
             <div>ফায়ারবেস ক্লাউড: সচল (Active)</div>
             <div>নেটলিফাই বিল্ড: Ready</div>
@@ -714,7 +714,7 @@ export const AdminPanel: React.FC = () => {
                     ড্যাশবোর্ড সামগ্রিক চিত্র
                   </h2>
                   <p className="text-xs text-stone-500 dark:text-stone-400">
-                    সখিপুর নিউজ পোর্টালের রিয়েল-টাইম তথ্য ও পরিসংখ্যান
+                    BD NEWS পোর্টালের রিয়েল-টাইম তথ্য ও পরিসংখ্যান
                   </p>
                 </div>
                 <button
@@ -1105,7 +1105,7 @@ export const AdminPanel: React.FC = () => {
                       type="text"
                       value={newsImageCaption}
                       onChange={(e) => setNewsImageCaption(e.target.value)}
-                      placeholder="যেমন: সখিপুরের আনারস বাগান। ছবি: সখিপুর নিউজ"
+                      placeholder="যেমন: সখিপুরের আনারস বাগান। ছবি: BD NEWS"
                       className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"
                     />
                   </div>
@@ -1878,7 +1878,7 @@ export const AdminPanel: React.FC = () => {
                     <img
                       src={editSettings.logoUrl || DEFAULT_LOGO_URL}
                       alt="পোর্টাল লোগো প্রিভিউ"
-                      className="w-full h-full object-contain p-0.5"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1 w-full space-y-1">
