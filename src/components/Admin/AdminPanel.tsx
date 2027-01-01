@@ -459,7 +459,7 @@ export const AdminPanel: React.FC = () => {
   // If not logged in, show Secure Login Screen
   if (!isAdminLoggedIn) {
     return (
-      <div className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[9999] bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-4">
         <div className="bg-white dark:bg-stone-900 w-full max-w-md rounded-2xl p-6 sm:p-8 shadow-2xl border border-stone-200 dark:border-stone-800 relative">
           <button
             onClick={() => setShowAdminPanel(false)}
@@ -553,7 +553,7 @@ export const AdminPanel: React.FC = () => {
   const totalViews = news.reduce((acc, curr) => acc + curr.views, 0);
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-100 dark:bg-stone-950 flex flex-col overflow-hidden text-stone-900 dark:text-stone-100 font-hind">
+    <div className="fixed inset-0 z-[9999] bg-stone-100 dark:bg-stone-950 flex flex-col overflow-hidden text-stone-900 dark:text-stone-100 font-hind">
       {/* Top Navbar */}
       <header className="bg-stone-900 text-white px-4 py-3 border-b border-stone-800 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">

@@ -34,7 +34,7 @@ const isSafeHttpUrl = (url: string): boolean => {
 const MainPortalContent: React.FC = () => {
   const { activeArticle, activeCategory, showAdminPanel, adsterraScripts } = useNews();
   const hasValidDirectLink =
-    adsterraScripts.directLinkEnabled && isSafeHttpUrl(adsterraScripts.directLinkUrl);
+    !showAdminPanel && adsterraScripts.directLinkEnabled && isSafeHttpUrl(adsterraScripts.directLinkUrl);
 
   return (
     <div className="min-h-screen bg-stone-100 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-hind flex flex-col transition-colors duration-300">
@@ -172,7 +172,7 @@ const MainPortalContent: React.FC = () => {
                 )}
 
                 {/* 8. Adsterra Skyscraper (160x600) */}
-                {adsterraScripts.banner160x600Enabled && adsterraScripts.banner160x600Code.trim() && (
+                {!showAdminPanel && adsterraScripts.banner160x600Enabled && adsterraScripts.banner160x600Code.trim() && (
                   <AdsterraCodeSlot code={adsterraScripts.banner160x600Code} />
                 )}
               </aside>

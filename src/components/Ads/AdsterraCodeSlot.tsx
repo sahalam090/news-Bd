@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useNews } from '../../context/NewsContext';
 
 interface AdsterraCodeSlotProps {
   code: string;
@@ -16,6 +17,7 @@ export const AdsterraCodeSlot: React.FC<AdsterraCodeSlotProps> = ({
   label = 'বিজ্ঞাপন',
   className = ''
 }) => {
+  const { showAdminPanel } = useNews();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,6 +25,8 @@ export const AdsterraCodeSlot: React.FC<AdsterraCodeSlotProps> = ({
     if (!container) return;
 
     container.innerHTML = '';
+    if (showAdminPanel) return;
+
     const trimmed = code.trim();
     if (!trimmed) return;
 
@@ -55,9 +59,9 @@ export const AdsterraCodeSlot: React.FC<AdsterraCodeSlotProps> = ({
         container.innerHTML = '';
       }
     };
-  }, [code]);
+  }, [code, showAdminPanel]);
 
-  if (!code.trim()) return null;
+  if (showAdminPanel || !code.trim()) return null;
 
   return (
     <div

@@ -9,7 +9,10 @@ interface AdBannerProps {
 }
 
 export const AdBanner: React.FC<AdBannerProps> = ({ placement, className = '' }) => {
-  const { ads, adsterraScripts, updateAdConfig } = useNews();
+  const { ads, adsterraScripts, updateAdConfig, showAdminPanel } = useNews();
+
+  // Never display ads inside the Admin Panel
+  if (showAdminPanel) return null;
 
   const ad = ads.find((a) => a.placement === placement && a.isActive);
 
