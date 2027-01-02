@@ -32,18 +32,38 @@ interface NewsDetailsViewProps {
 }
 
 export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({ article }) => {
-  const { news, setActiveArticle, bookmarks, toggleBookmark, incrementArticleViews } = useNews();
+  const { news, categories, setActiveArticle, bookmarks, toggleBookmark, incrementArticleViews } = useNews();
   const [fontSizeLevel, setFontSizeLevel] = useState<number>(1); // 0 = small, 1 = normal, 2 = large, 3 = extra large
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
+
+  const categoryLabel = categories.find((c) => c.slug === article.category)?.name || article.category;
 
   // Cancel any active speech synthesis when switching or leaving an article
   useEffect(() => {
+    setReadProgress(0);
     return () => {
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
     };
   }, [article]);
+
+  // Track scroll depth for Reading Progress Bar
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setReadProgress(0);
+        return;
+      }
+      setReadProgress(Math.min(1, Math.max(0, scrollTop / docHeight)));
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [article.id]);
 
   const handleFontSizeChange = (direction: 'increase' | 'decrease' | 'reset') => {
     if (direction === 'increase') setFontSizeLevel(prev => Math.min(prev + 1, 3));
@@ -107,20 +127,32 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({ article }) => 
 
   return (
     <article id="news-details-container" className="max-w-4xl mx-auto py-6 px-4">
+      {/* Fixed Reading Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-1 z-50 bg-transparent pointer-events-none no-print"
+      >
+        <div
+          className="h-full bg-red-700 origin-left transition-transform duration-100"
+          style={{ transform: `scaleX(${readProgress})` }}
+        />
+      </div>
+
       {/* Back button & Breadcrumb */}
       <div className="flex items-center justify-between mb-4 text-xs text-stone-500 dark:text-stone-400 no-print">
         <button
           onClick={() => setActiveArticle(null)}
-          className="flex items-center gap-1.5 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 px-3 py-1.5 rounded-lg transition-colors font-medium"
+          className="flex items-center gap-1.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-red-600 text-stone-800 dark:text-stone-200 px-3 py-1.5 rounded-lg transition-colors font-medium"
         >
-          <ArrowLeft className="w-4 h-4 text-red-600" />
+          <ArrowLeft className="w-4 h-4 text-red-700 dark:text-red-400" />
           <span>মূল পাতায় ফিরে যান</span>
         </button>
 
-        <div className="hidden sm:flex items-center gap-2">
+        {/* Category & Back Breadcrumb */}
+        <div className="hidden sm:flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
           <span>হোম</span>
           <span>/</span>
-          <span className="text-red-600 font-semibold">{article.category === 'sakhipur' ? 'সখিপুর সংবাদ' : article.category}</span>
+          <span className="text-red-700 dark:text-red-400 font-semibold">{categoryLabel}</span>
           {article.union && (
             <>
               <span>/</span>
@@ -130,20 +162,22 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({ article }) => 
         </div>
       </div>
 
-      {/* Category and Tags header */}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <span className="bg-red-700 text-white text-xs font-bold px-3 py-1 rounded-md shadow-xs">
-          {article.category === 'sakhipur' ? 'সখিপুর সংবাদ' : article.category}
+      {/* Clean Editorial Kicker */}
+      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold mb-3">
+        <span className="text-red-700 dark:text-red-400">
+          {categoryLabel}
         </span>
         {article.union && (
-          <span className="bg-amber-600 text-white text-xs font-medium px-2.5 py-1 rounded-md">
-            {article.union}
-          </span>
+          <>
+            <span className="text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
+            <span className="text-stone-600 dark:text-stone-300">{article.union}</span>
+          </>
         )}
         {article.isBreaking && (
-          <span className="bg-red-950 text-amber-400 text-xs font-bold px-2.5 py-1 rounded-md border border-amber-400/30">
-            ব্রেকিং
-          </span>
+          <>
+            <span className="text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
+            <span className="text-amber-700 dark:text-amber-400">ব্রেকিং সংবাদ</span>
+          </>
         )}
       </div>
 

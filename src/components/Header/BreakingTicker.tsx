@@ -26,28 +26,28 @@ export const BreakingTicker: React.FC = () => {
   };
 
   return (
-    <div id="breaking-news-ticker-container" className="bg-red-700 text-white overflow-hidden py-1 px-3 md:px-6 shadow-inner flex items-center gap-3">
-      {/* Flashing Badge */}
-      <div className="shrink-0 flex items-center gap-1.5 bg-red-950/80 px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider text-amber-300 shadow">
-        <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400 animate-bounce" />
-        <span>তাজা খবর</span>
-      </div>
+    <div id="breaking-news-ticker-container" className="bg-red-700 text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-4 h-9">
+        <div className="shrink-0 flex items-center gap-1.5 pr-4 border-r border-white/25 text-xs font-bold tracking-wide whitespace-nowrap">
+          <Zap className="w-3.5 h-3.5 text-amber-300" />
+          <span>তাজা খবর</span>
+        </div>
 
-      {/* Marquee News Feed */}
-      <div className="relative overflow-hidden w-full whitespace-nowrap group">
-        <div className="inline-block animate-ticker group-hover:[animation-play-state:paused]">
-          <div className="inline-flex items-center gap-8 text-xs md:text-sm font-medium">
-            {activeItems.concat(activeItems).map((item, index) => (
-              <div
-                key={`${item.id}-${index}`}
-                onClick={() => handleTickerItemClick(item)}
-                className="inline-flex items-center gap-2 cursor-pointer hover:text-amber-200 transition-colors"
-              >
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                <span>{item.title}</span>
-                <ChevronRight className="w-3.5 h-3.5 opacity-70" />
-              </div>
-            ))}
+        {/* Marquee News Feed */}
+        <div className="relative overflow-hidden w-full whitespace-nowrap group">
+          <div className="inline-block animate-ticker group-hover:[animation-play-state:paused]">
+            <div className="inline-flex items-center gap-8 text-xs md:text-sm font-medium">
+              {activeItems.concat(activeItems).map((item, index) => (
+                <button
+                  key={`${item.id}-${index}`}
+                  onClick={() => handleTickerItemClick(item)}
+                  className="inline-flex items-center gap-2.5 cursor-pointer hover:text-amber-200 transition-colors"
+                >
+                  <span>{item.title}</span>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

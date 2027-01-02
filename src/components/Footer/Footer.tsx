@@ -39,7 +39,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer id="main-footer" className="mt-16 bg-stone-900 text-stone-300 pt-12 pb-6 border-t border-stone-800">
+    <footer id="main-footer" className="mt-16 bg-stone-900 text-stone-300 pt-12 pb-24 lg:pb-6 border-t border-stone-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Top 4-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-stone-800">
@@ -259,13 +259,11 @@ export const Footer: React.FC = () => {
             <span>•</span>
             <button
               onClick={() => setShowAdminPanel(true)}
-              className="text-stone-400 hover:text-white flex items-center gap-1 font-medium"
+              className="text-stone-400 hover:text-white flex items-center gap-1 font-medium transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-red-500" />
               <span>{isAdminLoggedIn ? 'এডমিন ড্যাশবোর্ড' : 'এডমিন লগইন'}</span>
             </button>
-            <span>•</span>
-            <span className="text-stone-600">Netlify Deployment Ready</span>
           </div>
 
           {/* Scroll to Top Button */}

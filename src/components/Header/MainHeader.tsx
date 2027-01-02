@@ -43,6 +43,8 @@ export const MainHeader: React.FC = () => {
     isDarkMode, 
     toggleDarkMode, 
     setIsSearchOpen,
+    isMobileMenuOpen: mobileMenuOpen,
+    setIsMobileMenuOpen: setMobileMenuOpen,
     setActiveArticle,
     setActiveInfoPage,
     notificationsEnabled,
@@ -52,7 +54,6 @@ export const MainHeader: React.FC = () => {
 
   const logoSrc = settings.logoUrl || DEFAULT_LOGO_URL;
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unionDropdownOpen, setUnionDropdownOpen] = useState(false);
 
   const sakhipurUnions = [
@@ -110,15 +111,10 @@ export const MainHeader: React.FC = () => {
           </div>
 
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold font-serif-bn tracking-tight text-red-700 dark:text-red-500 group-hover:text-red-800 transition-colors">
-                {settings.siteTitle || 'BD NEWS'}
-              </h1>
-              <span className="hidden sm:inline-block bg-red-100 dark:bg-red-950/80 text-red-700 dark:text-red-400 text-[11px] font-bold px-2 py-0.5 rounded border border-red-200 dark:border-red-900">
-                ২৪/৭ লাইভ
-              </span>
-            </div>
-            <p className="text-[11px] md:text-xs text-stone-500 dark:text-stone-400 font-medium tracking-wide">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold font-serif-bn tracking-tight text-red-700 dark:text-red-500 group-hover:text-red-800 dark:group-hover:text-red-400 transition-colors leading-none whitespace-nowrap">
+              {settings.siteTitle || 'BD NEWS'}
+            </h1>
+            <p className="text-[11px] md:text-xs text-stone-500 dark:text-stone-400 font-medium tracking-wide mt-1">
               {settings.siteSubtitle || 'সঠিক খবর, সবার আগে'}
             </p>
           </div>
@@ -176,9 +172,9 @@ export const MainHeader: React.FC = () => {
       </div>
 
       {/* Desktop Main Navigation Bar */}
-      <nav className="hidden lg:block bg-stone-900 text-white border-t border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
-          <ul className="flex items-center space-x-1 py-1 font-medium text-sm overflow-x-auto scrollbar-none">
+      <nav className="hidden lg:block bg-white dark:bg-stone-900 border-t border-stone-200/80 dark:border-stone-800">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4">
+          <ul className="flex items-center gap-1 font-medium text-sm overflow-x-auto scrollbar-none">
             {categories.slice(0, 11).map((cat) => {
               const isActive = activeCategory === cat.slug;
               return (
@@ -186,14 +182,12 @@ export const MainHeader: React.FC = () => {
                   <button
                     id={`nav-item-${cat.slug}`}
                     onClick={() => handleCategorySelect(cat.slug)}
-                    className={`px-3.5 py-2.5 rounded-md transition-colors flex items-center gap-1.5 ${
+                    className={`relative px-3 py-3 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 border-b-2 ${
                       isActive 
-                        ? 'bg-red-700 text-white font-bold shadow-inner' 
-                        : 'text-stone-200 hover:bg-stone-800 hover:text-white'
+                        ? 'border-red-700 text-red-700 dark:text-red-400 dark:border-red-500 font-bold' 
+                        : 'border-transparent text-stone-700 dark:text-stone-300 hover:text-red-700 dark:hover:text-red-400 hover:border-stone-300 dark:hover:border-stone-700'
                     }`}
                   >
-                    {cat.slug === 'home' && <Flame className="w-3.5 h-3.5 text-amber-400" />}
-                    {cat.slug === 'sakhipur' && <Sparkles className="w-3.5 h-3.5 text-red-400" />}
                     <span>{cat.name}</span>
                   </button>
                 </li>
@@ -205,8 +199,10 @@ export const MainHeader: React.FC = () => {
               <button
                 id="sakhipur-unions-dropdown-btn"
                 onClick={() => setUnionDropdownOpen(!unionDropdownOpen)}
-                className={`px-3.5 py-2.5 rounded-md transition-colors flex items-center gap-1 text-amber-300 hover:bg-stone-800 ${
-                  selectedUnion ? 'bg-amber-900/50 text-amber-200 font-bold' : ''
+                className={`px-3 py-3 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 border-b-2 ${
+                  selectedUnion
+                    ? 'border-red-700 text-red-700 dark:text-red-400 font-bold'
+                    : 'border-transparent text-stone-700 dark:text-stone-300 hover:text-red-700 dark:hover:text-red-400'
                 }`}
               >
                 <span>{selectedUnion || 'ইউনিয়নসমূহ'}</span>
@@ -214,15 +210,15 @@ export const MainHeader: React.FC = () => {
               </button>
 
               {unionDropdownOpen && (
-                <div className="absolute left-0 top-full mt-1 w-52 bg-stone-900 border border-stone-700 rounded-lg shadow-xl py-2 z-50">
+                <div className="absolute left-0 top-full mt-0 w-52 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-b-xl shadow-xl py-1.5 z-50">
                   {sakhipurUnions.map((union) => (
                     <button
                       key={union}
                       onClick={() => handleUnionSelect(union)}
-                      className={`w-full text-left px-4 py-2 text-xs hover:bg-red-800 hover:text-white transition-colors ${
+                      className={`w-full text-left px-4 py-2 text-xs transition-colors ${
                         (union === 'সকল ইউনিয়ন' && !selectedUnion) || selectedUnion === union
                           ? 'bg-red-700 text-white font-semibold'
-                          : 'text-stone-300'
+                          : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
                       }`}
                     >
                       {union}
@@ -234,12 +230,12 @@ export const MainHeader: React.FC = () => {
           </ul>
 
           {/* Right Action: e-Paper */}
-          <div className="flex items-center gap-2 pl-3">
+          <div className="flex items-center gap-2 pl-2 shrink-0">
             <button 
               onClick={() => { setActiveCategory('home'); alert('BD NEWS ডিজিটাল ই-পেপার সংস্করণ শীঘ্রই উন্মুক্ত হচ্ছে!'); }}
-              className="flex items-center gap-1.5 bg-red-800/80 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-semibold tracking-wide transition-colors"
+              className="flex items-center gap-1.5 bg-red-700 hover:bg-red-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0"
             >
-              <BookOpen className="w-3.5 h-3.5 text-amber-300" />
+              <BookOpen className="w-3.5 h-3.5" />
               <span>ই-পেপার</span>
             </button>
           </div>

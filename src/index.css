@@ -1,9 +1,22 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     --font-hind: 'Hind Siliguri', sans-serif;
     --font-serif-bn: 'Noto Serif Bengali', serif;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-ticker,
+    .animate-pulse,
+    .animate-bounce {
+      animation: none !important;
+    }
   }
 
   /* Bangla Green Theme */

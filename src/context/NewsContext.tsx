@@ -79,6 +79,10 @@ interface NewsContextType {
   setSearchQuery: (query: string) => void;
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
+  isBookmarksOpen: boolean;
+  setIsBookmarksOpen: (open: boolean) => void;
+  isMobileMenuOpen: boolean;
+  setIsMobileMenuOpen: (open: boolean) => void;
   
   // Theme & Bookmarks
   isDarkMode: boolean;
@@ -272,6 +276,8 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (typeof window === 'undefined') return false;
     return Boolean(new URLSearchParams(window.location.search).get('q'));
   });
+  const [isBookmarksOpen, setIsBookmarksOpen] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [showAdminPanel, setShowAdminPanel] = useState<boolean>(false);
 
   const setActiveCategory = (catId: string) => {
@@ -972,6 +978,10 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSearchQuery,
         isSearchOpen,
         setIsSearchOpen,
+        isBookmarksOpen,
+        setIsBookmarksOpen,
+        isMobileMenuOpen,
+        setIsMobileMenuOpen,
         
         isDarkMode,
         toggleDarkMode,

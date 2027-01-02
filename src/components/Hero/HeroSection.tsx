@@ -2,30 +2,34 @@ import React, { useState, useEffect } from 'react';
 import { useNews } from '../../context/NewsContext';
 import { NewsArticle } from '../../types';
 import { getRelativeBengaliTime, toBengaliNumber } from '../../utils/bengaliUtils';
-import { Eye, Clock, Bookmark, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
-  const { news, setActiveArticle, bookmarks, toggleBookmark, incrementArticleViews } = useNews();
-  
+  const { news, categories, setActiveArticle, bookmarks, toggleBookmark, incrementArticleViews } = useNews();
+
   // Filter featured & hero news
-  const heroCandidates = news.filter(n => n.isFeatured || n.isHero || n.views > 1000);
+  const heroCandidates = news.filter((n) => n.isFeatured || n.isHero || n.views > 1000);
   const mainList = heroCandidates.length > 0 ? heroCandidates : news;
+  const slideCount = Math.min(mainList.length, 5);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  // Auto sliding carousel every 6s
+  // Auto sliding carousel every 7s
   useEffect(() => {
-    if (mainList.length <= 1) return;
+    if (slideCount <= 1) return;
     const interval = setInterval(() => {
-      setActiveSlideIndex(prev => (prev + 1) % Math.min(mainList.length, 5));
-    }, 6000);
+      setActiveSlideIndex((prev) => (prev + 1) % slideCount);
+    }, 7000);
     return () => clearInterval(interval);
-  }, [mainList.length]);
+  }, [slideCount]);
 
   const currentHero = mainList[activeSlideIndex] || news[0];
-  const sideArticles = news.filter(n => n.id !== currentHero?.id).slice(0, 4);
+  const sideArticles = news.filter((n) => n.id !== currentHero?.id).slice(0, 4);
 
   if (!currentHero) return null;
+
+  const getCategoryName = (slug: string) =>
+    categories.find((c) => c.slug === slug)?.name || slug;
 
   const handleOpenArticle = (article: NewsArticle) => {
     incrementArticleViews(article.id);
@@ -34,96 +38,87 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section id="hero-news-section" className="py-4 md:py-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Main Big Hero Banner Slider (7 Cols) */}
-        <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
-          <div className="relative group overflow-hidden rounded-2xl bg-stone-900 shadow-md border border-stone-200 dark:border-stone-800 flex-1 min-h-[360px] md:min-h-[460px] flex flex-col justify-end">
-            {/* Background High-res image */}
+    <section id="hero-news-section" className="py-5 md:py-7">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Lead Editorial Story (8 Cols) */}
+        <article className="lg:col-span-7 xl:col-span-8 flex flex-col">
+          <div
+            onClick={() => handleOpenArticle(currentHero)}
+            className="relative group overflow-hidden rounded-2xl bg-stone-900 flex-1 min-h-[380px] md:min-h-[470px] flex flex-col justify-end cursor-pointer"
+          >
+            {/* Background High-Res Image */}
             <img
               src={currentHero.featuredImage}
               alt={currentHero.title}
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover news-img-hover group-hover:scale-105 transition-transform duration-700 brightness-[0.88] dark:brightness-[0.75]"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
 
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-transparent"></div>
+            {/* Measured contrast scrim for crisp WCAG AA legibility */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
 
-            {/* Top Badges & Controls */}
-            <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-              <span className="bg-red-700 text-white font-bold text-xs px-3 py-1 rounded-full shadow-md flex items-center gap-1.5 backdrop-blur-sm">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>প্রধান সংবাদ</span>
-              </span>
-
-              {/* Slider Prev / Next Controls */}
-              <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md rounded-full p-1 border border-white/10">
+            {/* Top Minimal Slide Controls */}
+            {slideCount > 1 && (
+              <div className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-black/45 backdrop-blur-md rounded-lg p-1">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    setActiveSlideIndex(prev => (prev - 1 + Math.min(mainList.length, 5)) % Math.min(mainList.length, 5));
+                    setActiveSlideIndex((prev) => (prev - 1 + slideCount) % slideCount);
                   }}
-                  className="w-7 h-7 rounded-full bg-white/20 hover:bg-red-700 text-white flex items-center justify-center transition-colors"
-                  aria-label="Previous Slide"
+                  className="w-8 h-8 rounded-md hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                  aria-label="আগের সংবাদ"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-[11px] font-bold text-white px-1">
-                  {toBengaliNumber(activeSlideIndex + 1)}/{toBengaliNumber(Math.min(mainList.length, 5))}
+                <span className="text-xs font-semibold text-white px-1.5 tabular-nums">
+                  {toBengaliNumber(activeSlideIndex + 1)}/{toBengaliNumber(slideCount)}
                 </span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    setActiveSlideIndex(prev => (prev + 1) % Math.min(mainList.length, 5));
+                    setActiveSlideIndex((prev) => (prev + 1) % slideCount);
                   }}
-                  className="w-7 h-7 rounded-full bg-white/20 hover:bg-red-700 text-white flex items-center justify-center transition-colors"
-                  aria-label="Next Slide"
+                  className="w-8 h-8 rounded-md hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                  aria-label="পরের সংবাদ"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            )}
 
-            {/* Content Bottom Card */}
-            <div 
-              onClick={() => handleOpenArticle(currentHero)}
-              className="relative z-10 p-5 md:p-7 cursor-pointer text-white"
-            >
-              {/* Category pill & Union */}
-              <div className="flex items-center gap-2 mb-2.5">
-                <span className="bg-red-600/90 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded">
-                  {currentHero.category === 'sakhipur' ? 'সখিপুর সংবাদ' : currentHero.category}
-                </span>
+            {/* Editorial Headline Overlay */}
+            <div className="relative z-10 p-6 md:p-8 text-white">
+              {/* Clean unboxed kicker metadata */}
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-amber-300 mb-3">
+                <span>{getCategoryName(currentHero.category)}</span>
                 {currentHero.union && (
-                  <span className="bg-amber-600/90 text-white text-[11px] font-medium px-2 py-0.5 rounded">
-                    {currentHero.union}
-                  </span>
+                  <>
+                    <span className="text-white/50" aria-hidden="true">·</span>
+                    <span className="text-stone-200 font-medium">{currentHero.union}</span>
+                  </>
                 )}
+                <span className="text-white/50" aria-hidden="true">·</span>
+                <span className="text-stone-200 font-normal">প্রধান সংবাদ</span>
               </div>
 
-              {/* Main Headline */}
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-serif-bn leading-snug md:leading-snug mb-3 group-hover:text-red-300 transition-colors drop-shadow-sm">
+              {/* Headline */}
+              <h2 className="text-2xl sm:text-3xl md:text-[34px] font-bold font-serif-bn leading-[1.28] max-w-3xl mb-3 group-hover:text-red-200 transition-colors">
                 {currentHero.title}
               </h2>
 
-              {/* Lead Summary */}
-              <p className="text-xs sm:text-sm text-stone-200 line-clamp-2 md:line-clamp-3 mb-4 font-normal leading-relaxed opacity-95">
+              {/* Deck summary */}
+              <p className="text-sm sm:text-[15px] text-stone-200 line-clamp-2 max-w-2xl mb-5 leading-relaxed">
                 {currentHero.summary}
               </p>
 
-              {/* Meta information */}
-              <div className="flex items-center justify-between text-xs text-stone-300 pt-3 border-t border-white/15">
-                <div className="flex items-center gap-4">
-                  <span className="font-medium text-amber-300">{currentHero.author.name}</span>
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-stone-400" />
-                    <span>{getRelativeBengaliTime(currentHero.publishedAt)}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Eye className="w-3.5 h-3.5 text-stone-400" />
-                    <span>{toBengaliNumber(currentHero.views)} বার পঠিত</span>
-                  </div>
+              {/* Quiet Byline & Actions */}
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/20 text-xs text-stone-200">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="font-semibold text-white">{currentHero.author.name}</span>
+                  <span className="text-white/40" aria-hidden="true">·</span>
+                  <span>{getRelativeBengaliTime(currentHero.publishedAt)}</span>
+                  <span className="text-white/40" aria-hidden="true">·</span>
+                  <span className="tabular-nums">{toBengaliNumber(currentHero.views)} বার পঠিত</span>
                 </div>
 
                 <button
@@ -131,61 +126,69 @@ export const HeroSection: React.FC = () => {
                     e.stopPropagation();
                     toggleBookmark(currentHero.id);
                   }}
-                  className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
-                    bookmarks.includes(currentHero.id) 
-                      ? 'bg-amber-500 text-stone-900' 
-                      : 'bg-white/10 hover:bg-white/30 text-white'
+                  className={`p-2 rounded-lg transition-colors shrink-0 ${
+                    bookmarks.includes(currentHero.id)
+                      ? 'bg-amber-400 text-stone-950'
+                      : 'bg-white/15 hover:bg-white/25 text-white'
                   }`}
                   title="সংরক্ষণ করুন"
+                  aria-label="সংরক্ষণ করুন"
                 >
                   <Bookmark className="w-4 h-4 fill-current" />
                 </button>
               </div>
             </div>
           </div>
-        </div>
+        </article>
 
-        {/* 4 Sub-Featured Stories (5 Cols) */}
-        <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-between gap-3.5">
-          {sideArticles.map((article, idx) => (
-            <div
-              key={article.id}
-              onClick={() => handleOpenArticle(article)}
-              className="group flex items-center gap-3.5 p-3 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-red-500/40 dark:hover:border-red-500/40 shadow-sm hover:shadow-md transition-all cursor-pointer"
-            >
-              {/* Thumbnail */}
-              <div className="relative w-24 h-20 sm:w-28 sm:h-22 shrink-0 rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800">
-                <img
-                  src={article.featuredImage}
-                  alt={article.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover news-img-hover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                />
-                <span className="absolute top-1 left-1 bg-black/60 backdrop-blur-xs text-white text-[9px] font-bold px-1.5 py-0.2 rounded">
-                  {toBengaliNumber(idx + 1)}
-                </span>
-              </div>
+        {/* Secondary Editorial Stack (4 Cols) */}
+        <aside className="lg:col-span-5 xl:col-span-4 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 flex flex-col">
+          <div className="flex items-center justify-between pb-3 mb-1 border-b border-stone-200 dark:border-stone-800">
+            <h3 className="text-base font-bold font-serif-bn text-stone-900 dark:text-white">
+              শীর্ষ সংবাদ
+            </h3>
+            <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+              {toBengaliNumber(sideArticles.length)}টি খবর
+            </span>
+          </div>
 
-              {/* Details */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-bold text-red-600 dark:text-red-400">
-                    {article.category === 'sakhipur' ? 'সখিপুর' : article.category}
-                  </span>
-                  <span className="text-[10px] text-stone-400 flex items-center gap-1">
-                    <Clock className="w-2.5 h-2.5" />
-                    {getRelativeBengaliTime(article.publishedAt)}
-                  </span>
+          <div className="divide-y divide-stone-200/80 dark:divide-stone-800 flex-1 flex flex-col justify-between">
+            {sideArticles.map((article, idx) => (
+              <article
+                key={article.id}
+                onClick={() => handleOpenArticle(article)}
+                className="group flex items-start gap-3.5 py-3.5 first:pt-3 last:pb-1 cursor-pointer"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400 mb-1">
+                    <span className="font-bold text-red-700 dark:text-red-400 tabular-nums">
+                      {toBengaliNumber(idx + 1)}.
+                    </span>
+                    <span className="font-semibold text-stone-700 dark:text-stone-300">
+                      {getCategoryName(article.category)}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{getRelativeBengaliTime(article.publishedAt)}</span>
+                  </div>
+
+                  <h4 className="text-sm font-bold font-serif-bn text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 transition-colors line-clamp-2 leading-snug">
+                    {article.title}
+                  </h4>
                 </div>
 
-                <h3 className="text-xs sm:text-sm font-bold font-serif-bn text-stone-900 dark:text-stone-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2 leading-snug">
-                  {article.title}
-                </h3>
-              </div>
-            </div>
-          ))}
-        </div>
+                <div className="w-24 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800">
+                  <img
+                    src={article.featuredImage}
+                    alt={article.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </aside>
       </div>
     </section>
   );

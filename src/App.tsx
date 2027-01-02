@@ -19,6 +19,8 @@ import { AdBanner } from './components/Ads/AdBanner';
 import { AdsterraScripts } from './components/Ads/AdsterraScripts';
 import { AdsterraCodeSlot } from './components/Ads/AdsterraCodeSlot';
 import { SearchModal } from './components/Search/SearchModal';
+import { BookmarksModal } from './components/Bookmarks/BookmarksModal';
+import { MobileBottomNav } from './components/Header/MobileBottomNav';
 import { AdminPanel } from './components/Admin/AdminPanel';
 import { Footer } from './components/Footer/Footer';
 import { PWAInstallBanner } from './components/PWA/PWAInstallButton';
@@ -40,7 +42,7 @@ const MainPortalContent: React.FC = () => {
     !showAdminPanel && adsterraScripts.directLinkEnabled && isSafeHttpUrl(adsterraScripts.directLinkUrl);
 
   return (
-    <div className="min-h-screen bg-stone-100 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-hind flex flex-col transition-colors duration-300">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-hind flex flex-col transition-colors duration-300">
       {/* Adsterra Dynamic Scripts (Popunder & Social Bar) */}
       <AdsterraScripts />
 
@@ -193,12 +195,16 @@ const MainPortalContent: React.FC = () => {
 
       {/* Global Modals & Dialogs */}
       <SearchModal />
+      <BookmarksModal />
       {showAdminPanel && <AdminPanel />}
       <PWAInstallBanner />
       <OfflineIndicator />
 
       {/* Footer */}
       <Footer />
+
+      {/* Mobile App-Style Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 };
