@@ -34,7 +34,10 @@ import {
   TrendingUp,
   Share2,
   Upload,
-  Code
+  Code,
+  Sparkles,
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -105,6 +108,14 @@ export const AdminPanel: React.FC = () => {
   const [isEditorChoice, setIsEditorChoice] = useState(false);
   const [newsStatus, setNewsStatus] = useState<'published' | 'draft'>('published');
   const [saveSuccessMessage, setSaveSuccessMessage] = useState('');
+
+  // AI News Writer state
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiTone, setAiTone] = useState<'news' | 'breaking' | 'feature' | 'opinion'>('news');
+  const [aiLength, setAiLength] = useState<'short' | 'medium' | 'long'>('medium');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiSuccess, setAiSuccess] = useState('');
 
   // Breaking News form state
   const [newBreakingTitle, setNewBreakingTitle] = useState('');
@@ -215,6 +226,61 @@ export const AdminPanel: React.FC = () => {
     setNewsTitle(val);
     if (!editingArticleId) {
       setNewsSlug(generateSlug(val));
+    }
+  };
+
+  const handleGenerateAiNews = async () => {
+    const trimmed = aiTopic.trim();
+    if (!trimmed || trimmed.length < 5) {
+      setAiError('অনুগ্রহ করে সংবাদের বিষয় বা মূল তথ্য লিখুন (কমপক্ষে ৫ অক্ষর)।');
+      setAiSuccess('');
+      return;
+    }
+
+    setAiLoading(true);
+    setAiError('');
+    setAiSuccess('');
+
+    try {
+      const selectedCatName = categories.find((c) => c.slug === newsCategory)?.name || newsCategory;
+      const response = await fetch('/api/ai/generate-news', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: trimmed,
+          category: selectedCatName,
+          union: newsUnion || undefined,
+          tone: aiTone,
+          length: aiLength
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setAiError(data?.error || 'AI সংবাদ তৈরিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+        return;
+      }
+
+      if (data.title) {
+        setNewsTitle(data.title);
+        if (!editingArticleId) {
+          setNewsSlug(generateSlug(data.title));
+        }
+      }
+      if (data.summary) setNewsSummary(data.summary);
+      if (data.content) setNewsContent(data.content);
+      if (Array.isArray(data.tags) && data.tags.length > 0) {
+        setNewsTags(data.tags.join(', '));
+      }
+      if (data.suggestedImageCaption && !newsImageCaption.trim()) {
+        setNewsImageCaption(data.suggestedImageCaption);
+      }
+
+      setAiSuccess('খসড়া তৈরি হয়েছে! প্রকাশের আগে নাম, তারিখ, স্থান ও তথ্যগুলো যাচাই ও প্রয়োজনমতো সম্পাদনা করে নিন।');
+    } catch {
+      setAiError('সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।');
+    } finally {
+      setAiLoading(false);
     }
   };
 
@@ -957,6 +1023,101 @@ export const AdminPanel: React.FC = () => {
                   <span>{saveSuccessMessage}</span>
                 </div>
               )}
+
+              {/* AI Bengali News Writer Assistant (Admin-Only) */}
+              <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 space-y-4 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-stone-800">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-red-700 text-white flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold font-serif-bn text-stone-900 dark:text-stone-100">
+                        AI নিউজ রাইটার (বাংলা খসড়া সহায়ক)
+                      </h3>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        বিষয় বা কয়েকটি মূল তথ্য দিলে শিরোনাম, সারসংক্ষেপ, পূর্ণাঙ্গ খবর ও SEO ট্যাগ তৈরি হবে
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <textarea
+                    rows={3}
+                    value={aiTopic}
+                    onChange={(e) => setAiTopic(e.target.value)}
+                    placeholder="যেমন: আজ সখিপুর উপজেলা পরিষদ চত্বরে তিন দিনব্যাপী কৃষি ও বৃক্ষমেলা উদ্বোধন হয়েছে। প্রধান অতিথি ছিলেন..."
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-red-600"
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                      <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-400 mb-1">
+                        প্রতিবেদনের ধরন
+                      </label>
+                      <select
+                        value={aiTone}
+                        onChange={(e) => setAiTone(e.target.value as 'news' | 'breaking' | 'feature' | 'opinion')}
+                        className="w-full px-3 py-2 text-xs rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-medium"
+                      >
+                        <option value="news">সাধারণ সংবাদ প্রতিবেদন</option>
+                        <option value="breaking">ব্রেকিং নিউজ (দ্রুত)</option>
+                        <option value="feature">ফিচার প্রতিবেদন</option>
+                        <option value="opinion">মতামত / বিশ্লেষণ</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-400 mb-1">
+                        খবরের দৈর্ঘ্য
+                      </label>
+                      <select
+                        value={aiLength}
+                        onChange={(e) => setAiLength(e.target.value as 'short' | 'medium' | 'long')}
+                        className="w-full px-3 py-2 text-xs rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-medium"
+                      >
+                        <option value="short">সংক্ষিপ্ত (১৮০-২৫০ শব্দ)</option>
+                        <option value="medium">মাঝারি (৩৫০-৫০০ শব্দ)</option>
+                        <option value="long">বিস্তারিত (৬০০-৮৫০ শব্দ)</option>
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleGenerateAiNews}
+                      disabled={aiLoading}
+                      className="w-full px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>খবর তৈরি হচ্ছে...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4" />
+                          <span>AI দিয়ে খসড়া লিখুন</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {aiError && (
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{aiError}</span>
+                    </div>
+                  )}
+
+                  {aiSuccess && (
+                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-start gap-2">
+                      <Check className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{aiSuccess}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
 
               <form onSubmit={handleSaveArticle} className="space-y-5">
                 {/* Title */}
